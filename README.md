@@ -54,20 +54,11 @@ W tym folderze naciśnij **F4**. Na dole okna otworzy się terminal. Wklej:
 bash install.sh
 ```
 
-Pasek zniknie na kilka sekund i wróci już w nowym stylu. Na końcu powinno być napisane **Gotowe!**
+Pasek zniknie na kilka sekund i wróci już w nowym stylu. Na końcu powinno być napisane **Gotowe!** Wyloguj się i zaloguj ponownie, żeby zobaczyć całość.
 
 Chcesz zostawić swoją tapetę? Użyj `bash install.sh --bez-tapety`.
 
-## 5. Sprawdź ekran blokady, zanim się wylogujesz
-
-Instalator wypisał na końcu polecenie z `kscreenlocker_greet`. Skopiuj je, wklej i wpisz swoje hasło.
-
-- **Okno się zamknęło:** wszystko gra. Wyloguj się i zaloguj ponownie.
-- **Hasło nie działa:** kliknij terminal, naciśnij Ctrl+C i uruchom `bash install.sh --bez-blokady`. Zostanie zwykły ekran blokady.
-
-Jeśli okno testu zasłania terminal, przełącz się skrótem Alt+Tab.
-
-## 6. Ekran logowania (opcjonalnie)
+## 5. Ekran logowania (opcjonalnie)
 
 ```bash
 sudo bash ~/.local/share/metin2-plasma/zrodla/logowanie.sh
@@ -106,6 +97,7 @@ Potem wyloguj się i zaloguj ponownie.
 - **„Brakuje biblioteki Pillow” albo „Brakuje programu…”:** wróć do kroku 2.
 - **„Nie udalo sie pobrac”:** sprawdź internet i uruchom `bash install.sh` jeszcze raz. Pobierze tylko to, czego brakuje.
 - **Pasek nie wrócił:** naciśnij Alt+F2, wpisz `plasmashell` i naciśnij Enter.
+- **Ekran blokady nie przyjmuje hasła:** naciśnij Ctrl+Alt+F3, zaloguj się i wpisz `sudo loginctl unlock-sessions`. Wróć skrótem Ctrl+Alt+F1 lub F2 i uruchom `bash install.sh --bez-blokady`.
 - **Inny problem:** wyślij osobie, od której masz ten motyw, to, co wypisał terminal.
 
 Sprawdzone na Ubuntu 26.04 z Plasmą 6.6. Na innych systemach jeszcze nikt tego nie testował.
