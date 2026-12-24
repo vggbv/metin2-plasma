@@ -4,6 +4,10 @@
 
 Pulpit w stylu klasycznego Metina: pasek z HP i skillami, ekwipunek zamiast menu, terminal jak czat, misje i wybór kanału na ekranie blokady.
 
+![Pulpit z otwartym ekwipunkiem](zdjecia/pulpit.jpg)
+
+![Ekran blokady z wyborem konta i kanału](zdjecia/blokada.jpg)
+
 Całość zajmuje około 5 minut. W każdej chwili wrócisz do poprzedniego wyglądu.
 
 ## 1. Sprawdź, czy zadziała
@@ -103,6 +107,6 @@ Potem wyloguj się i zaloguj ponownie.
 Sprawdzone na Ubuntu 26.04 z Plasmą 6.6. Na innych systemach jeszcze nikt tego nie testował.
 
 ---
-Fanowski motyw, niezwiązany z Gameforge ani Webzen. Grafik z gry tu nie ma: instalator pobiera je z oficjalnej wiki na Twój komputer. Nie wrzucaj ich nigdzie publicznie.
+Fanowski motyw, niezwiązany z Gameforge ani Webzen. Poza dwoma zdjęciami podglądowymi nie ma tu grafik z gry: instalator pobiera je z oficjalnej wiki na Twój komputer. Nie wrzucaj ich nigdzie publicznie.
 
 Kod: licencja [GPL-3.0](LICENSE). Ekran blokady korzysta z fragmentów KDE Plasma (GPL-2.0-or-later). Licencja nie obejmuje grafik ani nazwy Metin2.
