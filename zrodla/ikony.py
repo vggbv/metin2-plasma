@@ -74,7 +74,7 @@ for n, g_ in P.items(): put("apps", g_, " ".join(x + "-przedmiot" for x in (n + 
 for n in WSPOLNE: put("apps", P[n], n, True)
 print("skille na pasku:", {n: USTAL[n] for n in WAZNE})
 A = {"Zwój_Boga_Smoków": "input-keyboard preferences-desktop-keyboard org.kde.plasma.keyboardlayout", "Moneta": "start-here-kde start-here start-here-kde-plasma start-here-kde-symbolic start-here-symbolic start-here-kde-plasma-symbolic distributor-logo distributor-logo-kubuntu distributor-logo-ubuntu kde plasma",
- "Miecz_Pełni_Księżyca": "utilities-terminal org.kde.konsole konsole yakuake", "Krwawy_Miecz": "org.gnome.Terminal org.gnome.Ptyxis", "Długi_Miecz": "gvim vim",
+ "Miecz_Pełni_Księżyca": "utilities-terminal org.kde.konsole konsole yakuake", "Krwawy_Miecz": "org.gnome.Terminal org.gnome.Ptyxis", "Strona": "vim",
  "Lwia_Zbroja_Płytowa": "preferences-system systemsettings org.kde.systemsettings org.gnome.Settings", "Smocza_Zbroja_Płytowa": "kmenuedit nvidia-settings applications-other jockey javaws ibus-setup preferences-desktop",
  "Olimpijska_Skrzynia": "org.kde.dolphin system-file-manager file-manager org.gnome.Nautilus", "Nieb._Ebonit._Szkatułka": "ark utilities-file-archiver org.gnome.FileRoller",
  "Skrzynia_Blasku_Księżyca": "plasmadiscover org.kde.discover software-store system-software-install m2-app-center", "Kryształ_Energii": "utilities-system-monitor org.kde.plasma-systemmonitor org.gnome.SystemMonitor net.nokyan.Resources",
