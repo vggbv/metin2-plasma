@@ -63,15 +63,17 @@ P = json.load(open(R / "przedmioty.json")); BODY = ("Aura_Miecza", "Berserk", "T
 AL_ = {"utilities-terminal": "org.kde.konsole konsole", "preferences-system": "systemsettings org.kde.systemsettings", "plasmadiscover": "org.kde.discover", "org.kde.dolphin": "system-file-manager file-manager", "m2-spotify": "spotify spotify-client", "google-chrome": "google-chrome-stable", "m2-code": "vscode code",
        "claude-desktop": "claude com.anthropic.Claude", "m2-firefox": "firefox", "m2-bitwarden": "bitwarden", "minecraft-launcher": "minecraft", "m2-postman": "postman", "m2-chromium": "chromium chromium-browser", "gwenview": "org.kde.gwenview", "kate": "org.kde.kate", "okular": "org.kde.okular", "utilities-system-monitor": "org.kde.plasma-systemmonitor",
        "org.wireshark.Wireshark": "wireshark", "ark": "org.kde.ark", "kwrite": "org.kde.kwrite", "dragonplayer": "org.kde.dragonplayer", "accessories-calculator": "kcalc org.kde.kcalc", "partitionmanager": "org.kde.partitionmanager", "elisa": "org.kde.elisa", "juk": "org.kde.juk"}
-WAZNE = "utilities-terminal preferences-system plasmadiscover org.kde.dolphin utilities-system-monitor kate gwenview okular ark kwrite elisa org.gnome.Nautilus m2-app-center org.gnome.Terminal libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-startcenter accessories-calculator org.gnome.TextEditor dragonplayer partitionmanager kwalletmanager org.gnome.Settings".split()
+WAZNE = "utilities-terminal preferences-system plasmadiscover org.kde.dolphin utilities-system-monitor kate gwenview okular ark kwrite elisa org.gnome.Nautilus m2-app-center org.gnome.Terminal libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-startcenter accessories-calculator org.gnome.TextEditor dragonplayer partitionmanager m2-portfel org.gnome.Settings".split()
 USTAL = dict(zip(WAZNE[:5], ("Aura_Miecza-P", "Berserk-P", "Trzystronne_Cięcie-P", "Szarża-P", "Wir_Miecza-P")))
-POZIOM = [b + p for p in ("-G", "-M", "") for b in BODY]; WSPOLNE = {"dialog-information", "input-keyboard", "preferences-system-network", "preferences-system-bluetooth", "help-browser"}  # uzywane tez poza paskiem
+POZIOM = [b + p for p in ("-G", "-M", "") for b in BODY]; WSPOLNE = {"dialog-information", "input-keyboard", "preferences-system-network", "preferences-system-bluetooth", "preferences-desktop-locale", "help-browser"}  # uzywane tez poza paskiem
 kol_ = WAZNE + sorted(set(P) - set(WAZNE) - WSPOLNE); w_ = iter(POZIOM * 9)
 for n in kol_:
     if n not in USTAL: USTAL[n] = next(w_)
 for n, u in USTAL.items(): put("apps", u, n + " " + AL_.get(n, ""))  # pasek: tylko skille wojownika body
 for n, g_ in P.items(): put("apps", g_, " ".join(x + "-przedmiot" for x in (n + " " + AL_.get(n, "")).split()))  # ekwipunek: przedmioty
 for n in WSPOLNE: put("apps", P[n], n, True)
+UST = json.load(open(R / "ustawienia.json"))  # moduly Ustawien systemowych: przedmiot z gry albo zwykla kremowa ikonka
+for n, g_ in UST["gra"].items(): put("apps", g_, n, True)
 print("skille na pasku:", {n: USTAL[n] for n in WAZNE})
 A = {"Zwój_Boga_Smoków": "input-keyboard preferences-desktop-keyboard org.kde.plasma.keyboardlayout", "Moneta": "start-here-kde start-here start-here-kde-plasma start-here-kde-symbolic start-here-symbolic start-here-kde-plasma-symbolic distributor-logo distributor-logo-kubuntu distributor-logo-ubuntu kde plasma",
  "Miecz_Pełni_Księżyca": "utilities-terminal org.kde.konsole konsole yakuake", "Krwawy_Miecz": "org.gnome.Terminal org.gnome.Ptyxis", "Strona": "vim",
@@ -90,6 +92,7 @@ A = {"Zwój_Boga_Smoków": "input-keyboard preferences-desktop-keyboard org.kde.
  "Mapa_Skarbów": "krdc krfb preferences-system-network applications-internet preferences-desktop-locale", "Auto_Łowy_Ikona": "kfind", "Tajemnicze_Pudełko": "help-browser org.gnome.Yelp system-help khelpcenter dialog-information", "Kamień_Duszy_Obrony": "partitionmanager org.gnome.DiskUtility kdf kwikdisk", "Kamień_Duszy_Penetracji": "filelight org.gnome.baobab",
  "Zielona_Mikstura(D)": "system-software-update update-manager m2-firmware", "Eliksir_Księżyca_(D)": "hwinfo kinfocenter", "Fioletowa_Mikstura(D)": "sweeper org.gnome.Sysprof kcachegrind", "Czerwona_farba": "preferences-desktop-theme preferences-desktop-theme-global kcolorchooser org.kde.kontrast", "Blond_farba": "kolourpaint org.kde.kolourpaint", "Żelazny_Hełm": "system-users preferences-desktop-user user-info"}
 for n, m in A.items():
+    m = " ".join(x for x in m.split() if x not in UST["zwykle"])
     put("apps", n, m, n != "Moneta"); put("apps", n, " ".join(x + "-przedmiot" for x in m.split()))
 for n, m in {"Zwój_Błogosławieństwa": "applications-office", "Czerwona_farba": "applications-graphics", "Tradycyjny_Hełm": "applications-games", "Mapa_Skarbów": "applications-internet applications-network", "Pajęczy_Flet": "applications-multimedia", "Lwia_Zbroja_Płytowa": "applications-system preferences-system preferences-other",
              "Sztuka_Wojny_Wu_Zi": "applications-development", "Eliksir_Słońca_(D)": "applications-science applications-education", "Spróchniała_Skrzynia": "applications-utilities applications-all", "Tajemnicze_Pudełko": "applications-help"}.items(): put("categories", n, m, True)
@@ -127,6 +130,18 @@ for zr in (pathlib.Path("/usr/share/icons/breeze-dark"), pathlib.Path("/usr/shar
             for f in d.glob("*.svg"):
                 if re.match(wzor, f.stem) and f.exists(): c_.mkdir(parents=True, exist_ok=True); (c_ / f.name).write_text(f.read_text().replace("#fcfcfc", "#f0dfc0"))
             if c_.is_dir(): zn.append((f"znaczki/{kat}/{roz}", roz))
+for zr in (pathlib.Path("/usr/share/icons/breeze-dark"), pathlib.Path("/usr/share/icons/breeze")):
+    if not zr.is_dir(): continue
+    for roz in ("22", "24"):
+        c_ = I / f"znaczki/ustawienia/{roz}"; c_.mkdir(parents=True)
+        for n, zam in UST["zwykle"].items():
+            f = next((f for k_ in ("devices", "actions", "status", "places") for r_ in (roz, "64") if (f := zr / k_ / r_ / f"{zam or n}.svg").is_file()), None)
+            ad = next((a for k_ in ("devices", "legacy") if (a := pathlib.Path(f"/usr/share/icons/Adwaita/symbolic/{k_}/{zam or n}-symbolic.svg")).is_file()), None)
+            if ad and (not f or f.parent.name == "64"): (c_ / f"{n}.svg").write_text(re.sub(r"#[0-9a-fA-F]{6}\b", "#f0dfc0", ad.read_text()))  # duza ikonka jest kolorowa, wiec bierzemy prosta
+            elif f: (c_ / f"{n}.svg").write_text(f.read_text().replace("#fcfcfc", "#f0dfc0"))
+            else: print("brak zwyklej ikonki:", n)
+        zn.append((f"znaczki/ustawienia/{roz}", roz))
+    break
 (I / "index.theme").write_text("[Icon Theme]\nName=Metin2 Woj Body\nComment=Oryginalne ikony z wiki Metin2\nInherits=candy-icons,breeze-dark,Adwaita,hicolor\nDirectories=" + ",".join([x for x, _ in zn] + ds) + "\n\n" + "\n".join(f"[{x}]\nSize={r}\nContext=Status\nType=Scalable\nMinSize={r}\nMaxSize={256 if r == '24' else r}\n" for x, r in zn) + "\n" + "\n".join(f"[{d}]\nSize={d.split('x')[0]}\nContext={C[d.split('/')[1]]}\nType={'Scalable' if d.startswith('256') else 'Threshold'}\n" + ("MinSize=129\nMaxSize=512\n" if d.startswith("256") else "") for d in ds))
 
 # ---- oryginalny kursor z gry (pt-wiki: Cursor_Metin2.png); czubek w (8, 8), kropki to znacznik edytora

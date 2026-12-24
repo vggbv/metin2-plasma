@@ -88,14 +88,14 @@ Okno {  // okno Postaci jak w kliencie: portret, poziom i EXP, pod spodem zaklad
         Column {
             visible: w.zakladka === 2; spacing: 4
             Napis { text: "Szybkie przełączniki"; style: Text.Normal; color: "#ffd98a"; font { pixelSize: 14; weight: Font.DemiBold } }
-            Repeater { model: w.przelaczniki; Skill { required property var modelData; readonly property string st: w.stany[modelData.k] || ""; visible: st !== ""; d: modelData; stan: modelData.k === "moc" ? ({ "power-saver": "OSZCZ.", balanced: "NORM.", performance: "MAX" })[st] || st : st === "1" ? "WŁ." : "WYŁ."; swieci: st !== "0" && st !== "power-saver"
+            Repeater { model: w.przelaczniki; Skill { required property var modelData; readonly property string st: w.stany[modelData.k] || ""; visible: st !== ""; d: modelData; plik: modelData.i ? modelData.i + ".png" : modelData.k + (st === "0" ? "-0" : "-1") + ".svg"; stan: modelData.k === "moc" ? ({ "power-saver": "OSZCZ.", balanced: "NORM.", performance: "MAX" })[st] || st : st === "1" ? "WŁ." : "WYŁ."; swieci: st !== "0" && st !== "power-saver"
                 onKlik: { zmien.wykonaj(modelData.k === "wifi" ? "nmcli radio wifi " + (st === "1" ? "off" : "on") : modelData.k === "bt" ? "bluetoothctl power " + (st === "1" ? "off" : "on") : modelData.k === "moc" ? "powerprofilesctl set " + ({ "power-saver": "balanced", balanced: "performance", performance: "power-saver" })[st] : modelData.c); odczekaj.restart() } } }
         }
     }
     readonly property string kg: "gdbus call --session -d org.kde.kglobalaccel -o /component/"
     readonly property string ks: " -m org.kde.kglobalaccel.Component.invokeShortcut "
     readonly property var przelaczniki: [{ k: "noc", i: "Ząb_dzika", o: "Tryb nocny", n: "Cieplejszy ekran", c: kg + "kwin" + ks + "'Toggle Night Color'" }, { k: "cisza", i: "Trzecia_Ręka", o: "Nie przeszkadzać", n: "Bez powiadomień", c: kg + "plasmashell" + ks + "'toggle do not disturb'" },
-        { k: "dzwiek", i: "Wirujący_Sztylet", o: "Dźwięk", n: "Głośniki", c: "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" }, { k: "mikrofon", i: "Upiorny_Lizak", o: "Mikrofon", n: "Nagrywanie", c: "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" },
+        { k: "dzwiek", o: "Dźwięk", n: "Głośniki", c: "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" }, { k: "mikrofon", o: "Mikrofon", n: "Nagrywanie", c: "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" },
         { k: "wifi", i: "Pajęcza_sieć", o: "Wi-Fi", n: "Sieć bezprzewodowa" }, { k: "bt", i: "Marmur_Rybaka", o: "Bluetooth", n: "Słuchawki, myszka" }, { k: "moc", i: "Zielona_mikstura(d)", o: "Zasilanie", n: "Tryb baterii" }]
     property var stany: ({})
     property var zjadacze: []

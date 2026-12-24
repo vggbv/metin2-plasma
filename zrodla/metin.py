@@ -138,7 +138,12 @@ SD = R / "plasmoid/org.smoczastal.ekwipunek/contents/ui/m2/stat"; SD.mkdir(exist
 for n_, (x, y_) in {"wit": (34.5, 157), "int": (34.5, 188), "sil": (34.5, 219), "zr": (34.5, 250), "pz": (132, 157), "pm": (132, 188), "atak": (132, 219), "obrona": (132, 250), "ruch": (34.5, 284), "szybkosc": (34.5, 315), "magia": (34.5, 346), "matak": (132, 284), "mobrona": (132, 315), "uniki": (132, 346)}.items(): ST_.crop((round(x-12), round(y_-12), round(x+12), round(y_+12))).save(SD / f"{n_}.png")
 for i_, x in enumerate((32, 94, 157, 218)): ST_.crop((x-17, 371, x+17, 395)).save(SD / f"karta{i_}.png")
 ST_.crop((243, 119, 250, 221)).save(SD / "uchwyt.png")
-for n_ in ("Ząb_dzika", "Trzecia_Ręka", "Wirujący_Sztylet", "Upiorny_Lizak", "Pajęcza_sieć", "Marmur_Rybaka", "Zielona_mikstura(d)"): Image.open(sorted((R / "wiki").glob(glob_esc(n_) + ".*"), key=lambda p_: p_.suffix != ".png")[0]).convert("RGBA").save(SD.parent / f"skille/{n_}.png")
+for n_ in ("Ząb_dzika", "Trzecia_Ręka", "Pajęcza_sieć", "Marmur_Rybaka", "Zielona_mikstura(d)"): Image.open(sorted((R / "wiki").glob(glob_esc(n_) + ".*"), key=lambda p_: p_.suffix != ".png")[0]).convert("RGBA").save(SD.parent / f"skille/{n_}.png")
+# dzwiek i mikrofon: zwykle ikonki systemowe w kremowym kolorze napisow (w grze nic nie pasuje); -0 = wyciszone
+for n_, p_ in (("dzwiek", "audio-volume"), ("mikrofon", "microphone-sensitivity")):
+    for st_, k_ in (("1", "high"), ("0", "muted")):
+        zr_ = next((x for x in (pathlib.Path(f"/usr/share/icons/{m_}/status/24/{p_}-{k_}.svg") for m_ in ("breeze-dark", "breeze")) if x.is_file()), None)
+        if zr_: (SD.parent / f"skille/{n_}-{st_}.svg").write_text(re.sub(r"\.ColorScheme-Text ?\{[^}]*\}", ".ColorScheme-Text { color: #f0dfc0; }", zr_.read_text()))
 # ---- ekwipunek: ktory program jest jakim sprzetem (surowe, wysokie grafiki z gry)
 import json
 PJ = json.load(open(R / "przedmioty.json")); TYP = {"bron": "Miecz|Ostrze", "zbroja": "Zbroja", "helm": "Hełm", "tarcza": "Tarcza", "bransoleta": "Bransoleta", "buty": "Buty|Kozaki", "naszyjnik": "Naszyjnik", "kolczyki": "Kolczyki", "pas": "^Pas_", "pierscien": "Pierścień"}
