@@ -75,13 +75,15 @@ sudo bash ~/.local/share/metin2-plasma/zrodla/logowanie.sh --usun
 |---|---|
 | Ekwipunek (programy) | złota moneta albo klawisz Windows |
 | Szukanie programów, folderów, plików i skilli | otwórz ekwipunek i pisz (np. „pobrane”, „zablokuj”), Enter otwiera |
-| Okno Postaci: status, umiejętności, przełączniki | mała strzałka z boku ekwipunku albo przycisk Postać na pasku |
+| Okno Postaci: status, umiejętności, przełączniki, zadania | mała strzałka z boku ekwipunku albo przycisk Postać na pasku |
 | Ulubione | przeciągnij ikonkę na wolny slot przy postaci |
 | Zakładki I–IV | moje programy / internet, grafika, muzyka / dokumenty i narzędzia / system |
 | Ostatnio używane | pięć slotów pod plecakiem |
 | Cztery małe przyciski przy postaci | ostatnie pliki, Pobrane, katalog domowy, kosz |
 | Terminal | kliknij czat na środku paska, Esc go zwija |
-| Misje | wpisz na dole okienka, kliknięcie odhacza |
+| Misje | wpisz na dole okienka albo w zakładce Zadania, kliknięcie odhacza |
+| Poziom | rośnie co 1 stycznia, liczony od 2001 roku; swój rok wpisz jako `rokStartu` w pliku `zrodla/wspolne/Poziom.qml` i zainstaluj jeszcze raz |
+| Wylogowanie, restart, wyłączenie | menu w stylu gry, Esc zamyka |
 | Minimapa | kropki to okna, kliknięcie przenosi do okna; M przegląd okien, X pulpit, + i − głośność |
 | Cyferki na ikonach paska | klawisz Windows + cyfra uruchamia program |
 | HP / SP / ST | bateria (bez baterii: wolny RAM) / wolne miejsce na dysku / wolny procesor |

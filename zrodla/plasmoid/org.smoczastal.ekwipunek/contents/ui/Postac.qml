@@ -35,7 +35,7 @@ Okno {  // okno Postaci jak w kliencie: portret, poziom i EXP, pod spodem zaklad
     Rectangle {
         y: 46; width: parent.width; height: 34; color: "#000"; border { color: "#6a625c"; width: 1 } radius: 2
         Row { anchors.centerIn: parent; spacing: 7
-            Image { source: "m2/lv.png"; anchors.verticalCenter: parent.verticalCenter } Napis { text: "99"; font { pixelSize: 15; bold: true } anchors.verticalCenter: parent.verticalCenter }
+            Image { source: "m2/lv.png"; anchors.verticalCenter: parent.verticalCenter } Poziom { font { pixelSize: 15; bold: true } anchors.verticalCenter: parent.verticalCenter }
             Rectangle { width: 1; height: 20; color: "#6a625c"; anchors.verticalCenter: parent.verticalCenter }
             Image { source: "m2/exp.png"; anchors.verticalCenter: parent.verticalCenter } Napis { text: w.gb(ramU) + " / " + w.gb(ramT) + " GiB"; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter } }
     }
@@ -81,6 +81,9 @@ Okno {  // okno Postaci jak w kliencie: portret, poziom i EXP, pod spodem zaklad
             Napis { topPadding: 3; text: "Umiejętności wsparcia"; style: Text.Normal; color: "#ffd98a"; font { pixelSize: 14; weight: Font.DemiBold } }
             Repeater { model: w.wsparcie; Skill { required property var modelData; d: modelData; height: 41; onKlik: w.akcja(modelData.c) } }
         }
+        // ---- Zadania
+        Napis { visible: w.zakladka === 3; text: "Zadania"; style: Text.Normal; color: "#ffd98a"; font { pixelSize: 14; weight: Font.DemiBold } }
+        Loader { visible: w.zakladka === 3; anchors { fill: parent; topMargin: 24 } source: "Zadania.qml" }
         // ---- Przelaczniki
         Column {
             visible: w.zakladka === 2; spacing: 4
@@ -91,9 +94,9 @@ Okno {  // okno Postaci jak w kliencie: portret, poziom i EXP, pod spodem zaklad
     }
     readonly property string kg: "gdbus call --session -d org.kde.kglobalaccel -o /component/"
     readonly property string ks: " -m org.kde.kglobalaccel.Component.invokeShortcut "
-    readonly property var przelaczniki: [{ k: "noc", i: "Eliksir_Księżyca_(D)", o: "Tryb nocny", n: "Cieplejszy ekran", c: kg + "kwin" + ks + "'Toggle Night Color'" }, { k: "cisza", i: "Opaska_Zapomnienia", o: "Nie przeszkadzać", n: "Bez powiadomień", c: kg + "plasmashell" + ks + "'toggle do not disturb'" },
-        { k: "dzwiek", i: "Złoty_Dzwon", o: "Dźwięk", n: "Głośniki", c: "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" }, { k: "mikrofon", i: "Róg_wieloryba", o: "Mikrofon", n: "Nagrywanie", c: "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" },
-        { k: "wifi", i: "Pajęcza_sieć", o: "Wi-Fi", n: "Sieć bezprzewodowa" }, { k: "bt", i: "Niebieska_Perła", o: "Bluetooth", n: "Słuchawki, myszka" }, { k: "moc", i: "Kryształ_Energii", o: "Zasilanie", n: "Tryb baterii" }]
+    readonly property var przelaczniki: [{ k: "noc", i: "Ząb_dzika", o: "Tryb nocny", n: "Cieplejszy ekran", c: kg + "kwin" + ks + "'Toggle Night Color'" }, { k: "cisza", i: "Trzecia_Ręka", o: "Nie przeszkadzać", n: "Bez powiadomień", c: kg + "plasmashell" + ks + "'toggle do not disturb'" },
+        { k: "dzwiek", i: "Wirujący_Sztylet", o: "Dźwięk", n: "Głośniki", c: "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" }, { k: "mikrofon", i: "Upiorny_Lizak", o: "Mikrofon", n: "Nagrywanie", c: "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" },
+        { k: "wifi", i: "Pajęcza_sieć", o: "Wi-Fi", n: "Sieć bezprzewodowa" }, { k: "bt", i: "Marmur_Rybaka", o: "Bluetooth", n: "Słuchawki, myszka" }, { k: "moc", i: "Zielona_mikstura(d)", o: "Zasilanie", n: "Tryb baterii" }]
     property var stany: ({})
     property var zjadacze: []
     Komenda { id: topram; onNewData: (z, d) => w.zjadacze = d.stdout.split("\n").filter(l => l).map(l => ({ m: Number(l.split("\t")[0]), n: l.split("\t")[1] })) }
@@ -105,10 +108,10 @@ Okno {  // okno Postaci jak w kliencie: portret, poziom i EXP, pod spodem zaklad
     Timer { id: odczekaj; interval: 700; onTriggered: w.odswiez() }
     Row {
         anchors.bottom: parent.bottom; spacing: 3
-        Repeater { model: ["Status", "Umiejętności", "Przełączniki"]
-            PlasmaCore.ToolTipArea { id: z; required property int index; required property string modelData; width: 75; height: 38; mainText: modelData
+        Repeater { model: ["Status", "Umiejętności", "Przełączniki", "Zadania"]
+            PlasmaCore.ToolTipArea { id: z; required property int index; required property string modelData; width: 55; height: 38; mainText: modelData
                 BorderImage { anchors.fill: parent; source: z.index === w.zakladka ? "m2/przycisk-jasny.png" : "m2/przycisk.png"; border { left: 4; right: 4; top: 4; bottom: 4 } }
-                Image { anchors.centerIn: parent; width: 42; height: 30; source: "m2/stat/karta" + z.index + ".png"; smooth: true }
+                Image { anchors.centerIn: parent; width: 41; height: 29; source: "m2/stat/karta" + z.index + ".png"; smooth: true }
                 MouseArea { anchors.fill: parent; onClicked: w.wybrano(z.index) } } }
     }
 }

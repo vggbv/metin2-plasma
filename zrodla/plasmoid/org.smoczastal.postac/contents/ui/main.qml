@@ -33,7 +33,7 @@ PlasmoidItem {
                 x: 0; y: 46; width: parent.width; height: parent.height - 46; color: "#000"; border { color: "#6a625c"; width: 1 } radius: 2
                 Row { anchors.centerIn: parent; spacing: 7
                     Image { source: "m2/lv.png"; anchors.verticalCenter: parent.verticalCenter }
-                    Napis { text: "99"; font { pixelSize: 15; bold: true } anchors.verticalCenter: parent.verticalCenter }
+                    Poziom { font { pixelSize: 15; bold: true } anchors.verticalCenter: parent.verticalCenter }
                     Rectangle { width: 1; height: 20; color: "#6a625c"; anchors.verticalCenter: parent.verticalCenter }
                     Image { source: "m2/exp.png"; anchors.verticalCenter: parent.verticalCenter }
                     Napis { text: root.gb(ramU) + " / " + root.gb(ramT) + " GiB"; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter } }

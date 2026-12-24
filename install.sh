@@ -35,6 +35,9 @@ if [ $BLOKADA = 1 ]; then  # nasza powloke widzi tylko KWin i jego ekran blokady
   cp -r blokada/org.smoczastal.blokada "$D/plasma/shells/"; mkdir -p "$U"/plasma-{kwin_wayland,plasmashell}.service.d
   printf '[Service]\nEnvironment=PLASMA_DEFAULT_SHELL=org.smoczastal.blokada\n' > "$U/plasma-kwin_wayland.service.d/smocza-blokada.conf"; printf '[Service]\nUnsetEnvironment=PLASMA_DEFAULT_SHELL\n' > "$U/plasma-plasmashell.service.d/smocza-blokada.conf"
 else usun_blokade; fi
+# okno wylogowania w stylu gry: ta sama usluga systemowa, tylko z naszym motywem (reszta wygladu Plasmy bez zmian)
+LP=/usr/share/dbus-1/services/org.kde.LogoutPrompt.service
+if [ -f "$LP" ]; then mkdir -p "$D/dbus-1/services"; sed 's/^Exec=.*/& --lookandfeel SmoczaStal/' "$LP" > "$D/dbus-1/services/org.kde.LogoutPrompt.service"; gdbus call --session -d org.freedesktop.DBus -o /org/freedesktop/DBus -m org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1 || true; fi
 systemctl --user daemon-reload 2>/dev/null || true
 echo "5/5 Wlaczam (pasek zniknie na chwile)..."
 plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true; plasma-apply-colorscheme SmoczaStal >/dev/null; zmien_ikony Metin2Woj

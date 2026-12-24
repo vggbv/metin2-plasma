@@ -136,9 +136,9 @@ sz_.save(MMD / "mm-strzalka.png")
 # ---- okno Postaci: oryginalne ikonki statystyk, zakladek i uchwyt; przelaczniki to stare przedmioty
 SD = R / "plasmoid/org.smoczastal.ekwipunek/contents/ui/m2/stat"; SD.mkdir(exist_ok=True)
 for n_, (x, y_) in {"wit": (34.5, 157), "int": (34.5, 188), "sil": (34.5, 219), "zr": (34.5, 250), "pz": (132, 157), "pm": (132, 188), "atak": (132, 219), "obrona": (132, 250), "ruch": (34.5, 284), "szybkosc": (34.5, 315), "magia": (34.5, 346), "matak": (132, 284), "mobrona": (132, 315), "uniki": (132, 346)}.items(): ST_.crop((round(x-12), round(y_-12), round(x+12), round(y_+12))).save(SD / f"{n_}.png")
-for i_, x in enumerate((32, 94, 157)): ST_.crop((x-17, 371, x+17, 395)).save(SD / f"karta{i_}.png")
+for i_, x in enumerate((32, 94, 157, 218)): ST_.crop((x-17, 371, x+17, 395)).save(SD / f"karta{i_}.png")
 ST_.crop((243, 119, 250, 221)).save(SD / "uchwyt.png")
-for n_ in ("Eliksir_Księżyca_(D)", "Opaska_Zapomnienia", "Złoty_Dzwon", "Róg_wieloryba", "Pajęcza_sieć", "Niebieska_Perła", "Kryształ_Energii"): Image.open(sorted((R / "wiki").glob(glob_esc(n_) + ".*"), key=lambda p_: p_.suffix != ".png")[0]).convert("RGBA").save(SD.parent / f"skille/{n_}.png")
+for n_ in ("Ząb_dzika", "Trzecia_Ręka", "Wirujący_Sztylet", "Upiorny_Lizak", "Pajęcza_sieć", "Marmur_Rybaka", "Zielona_mikstura(d)"): Image.open(sorted((R / "wiki").glob(glob_esc(n_) + ".*"), key=lambda p_: p_.suffix != ".png")[0]).convert("RGBA").save(SD.parent / f"skille/{n_}.png")
 # ---- ekwipunek: ktory program jest jakim sprzetem (surowe, wysokie grafiki z gry)
 import json
 PJ = json.load(open(R / "przedmioty.json")); TYP = {"bron": "Miecz|Ostrze", "zbroja": "Zbroja", "helm": "Hełm", "tarcza": "Tarcza", "bransoleta": "Bransoleta", "buty": "Buty|Kozaki", "naszyjnik": "Naszyjnik", "kolczyki": "Kolczyki", "pas": "^Pas_", "pierscien": "Pierścień"}
@@ -148,7 +148,7 @@ for ik, g in PJ.items():
     if t_:
         im = Image.open(next((R / "wiki").glob(glob_esc(g) + ".*"))).convert("RGBA"); im.crop(im.getbbox()).save(eq / f"m2/eq/{ik}.png"); ty[ik] = t_
 # kolejnosc w plecaku: najpierw programy doinstalowane, potem przedmioty rodzajami
-RODZ = ["Skrzyni|Szkatu|Sakiew|Pudeł|Przesył|Tobół", "Księg|Podręcz|Pamiętnik$|Dokument|Sztuka_|Przewodnik|Doktryna|Wytwarz", "Zwój|Zwoj|Strona|Rada_|List|Notatka|Mapa|Instr", "Klucz|Kilof|Młot|Strzał|Igła|Wykrywacz|Flet|Róg|Wachlarz|Sieć|sieć|Szkło", "Kamień|Perła|Kryszta|Kula|Oko|Klejnot|Glina|Kość|Język|Amulet_B", "[Mm]ikstur|Eliksir|farba|Butelka|Grzaniec|Wzmocnienie|Zaczarowanie|Piasek|Grzyb|Dynia", "Miecz|Ostrze|Zbroja|Hełm|Tarcza|Bransoleta|Buty|Kozaki|Naszyjnik|Kolczyki|^Pas_|Pierścień|[Dd]zwon"]
+RODZ = ["Skrzyni|Szkatu|Sakiew|Pudeł|Przesył|Tobół", "Księg|Podręcz|Pamiętnik$|Dokument|Sztuka_|Przewodnik|[Dd]oktryna|Wytwarz|Weiliao|Opaska|Misje", "Zwój|Zwoj|Strona|Rada_|List|Notatka|Mapa|Instr|Amulet_Karmy|Kupon", "Klucz|Kilof|Młot|Grot|Igła|Wykrywacz|Flet|Wstęga|Szpon|Maska|Ręka|[Ss]ieć|Szkło", "Kamień|Perła|Kryszta|Kula|Oko|Klejnot|Glina|Kość|Język|Łuska|Marmur|Małż|Futro", "[Mm]ikstur|Eliksir|farba|Butelka|Grzaniec|Wzmocnienie|Zaczarowanie|Żywica|Petardy|Piasek|Grzyb|Dynia|Kwiat|grzywa", "Miecz|Ostrze|Zbroja|Hełm|Tarcza|Bransoleta|Buty|Kozaki|Naszyjnik|Kolczyki|^Pas_|Pierścień|[Dd]zwon"]
 kolej = {ik: next((i + 1 for i, q in enumerate(RODZ) if re.search(q, g)), 9) for ik, g in PJ.items()}
 K1 = "org.gnome.Loupe gwenview kolourpaint kcolorchooser org.kde.kontrast kamoso kimagemapeditor kmag elisa juk kasts alligator dragonplayer org.kde.tokodon kmouth org.kde.kget krdc krfb preferences-desktop-emoticons org.kde.qrca preferences-system-bluetooth".split()
 K2 = "okular org.gnome.Papers kate kwrite org.gnome.TextEditor ark org.kde.dolphin org.gnome.Nautilus kfind accessories-calculator org.gnome.Calculator org.gnome.clocks ktimer org.gnome.Characters accessories-character-map org.gnome.font-viewer kompare lokalize umbrello okteta kapptemplate kuiviewer gvim".split()
@@ -177,6 +177,13 @@ if wz_.exists():  # meander z wlasnego zrzutu klienta
 else:  # w paczce: zloty szlak z flagi Shinsoo (wiki)
     sz = op("Empireshinsoo.png").convert("RGB").crop((0, 2, 256, 15)); ps = Image.new("RGB", (256, 50), "#0a0908"); ps.paste(ImageEnhance.Brightness(sz).enhance(.35), (0, 16)); ps.paste(sz.resize((256, 9), Image.LANCZOS), (0, 41))
 D["pas"] = ps.resize((round(ps.width*56/50), 56), Image.LANCZOS)
+WY = R / "splash/SmoczaStal/contents/logout"; shutil.rmtree(WY / "m2", ignore_errors=True); (WY / "m2").mkdir()
+for k in ("ramka", "tytul", "portret-ramka"): D[k].save(WY / f"m2/{k}.png")
+for f_ in ("wspolne/Okno.qml", "wspolne/Napis.qml", "wspolne/Poziom.qml", "wspolne/logowanie/Guzik.qml"): shutil.copy(R / f_, WY)
+# paski postepu Plasmy (dymki glosnosci i jasnosci, bateria) = pasek HP z gry
+s = Svg()
+for n_, k in (("bar-inactive", "hp0"), ("bar-active", "hp")): img9(s, n_, D[k].crop((0, 0, D[k].width, 13)), 6, 6, 6, 6)
+s.add(f'<rect id="hint-bar-size" x="150" y="{s.y}" width="13" height="13" fill="#0f0"/>'); s.y += 16; save(s, P / "widgets/bar_meter_horizontal.svg")
 for d in (R / "sddm/smocza-stal", R / "blokada/org.smoczastal.blokada/contents/lockscreen"):
     shutil.rmtree(d / "m2", ignore_errors=True); (d / "m2").mkdir(parents=True)
     for k in "naroze pas portret-ramka".split(): D[k].save(d / f"m2/{k}.png")
