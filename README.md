@@ -91,6 +91,7 @@ sudo bash ~/.local/share/metin2-plasma/zrodla/logowanie.sh --usun
 | Terminal | kliknij czat na środku paska, Esc go zwija |
 | Misje | wpisz na dole okienka, kliknięcie odhacza |
 | HP / SP / ST | bateria / wolny RAM / wolny procesor |
+| Kule EXP | zajęty RAM, każda kula to 25% |
 
 ## Odinstalowanie
 

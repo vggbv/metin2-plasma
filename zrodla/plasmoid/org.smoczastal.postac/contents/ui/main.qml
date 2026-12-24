@@ -10,12 +10,12 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
     toolTipMainText: "Postać"
-    toolTipSubText: "PD: ile minut dnia już za tobą"
+    toolTipSubText: "EXP: zajęty RAM z całego RAM-u (to samo pokazują kule na pasku)"
     KCoreAddons.KUser { id: me }
     Sensors.Sensor { id: host; sensorId: "os/system/hostname" }
-    property date now: new Date()
-    Timer { interval: 30000; repeat: true; running: true; onTriggered: root.now = new Date() }
-    readonly property int minuty: now.getHours() * 60 + now.getMinutes()
+    Sensors.Sensor { id: ramU; sensorId: "memory/physical/used"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: ramT; sensorId: "memory/physical/total" }
+    function gb(s) { return ((Number(s.value) || 0) / 1073741824).toLocaleString(Qt.locale("pl_PL"), "f", 1) }
     fullRepresentation: Item {
         implicitWidth: 288; implicitHeight: 128
         Layout.minimumWidth: 260; Layout.minimumHeight: 128; Layout.preferredWidth: 288; Layout.preferredHeight: 128
@@ -36,7 +36,7 @@ PlasmoidItem {
                     Napis { text: "99"; font { pixelSize: 15; bold: true } anchors.verticalCenter: parent.verticalCenter }
                     Rectangle { width: 1; height: 20; color: "#6a625c"; anchors.verticalCenter: parent.verticalCenter }
                     Image { source: "m2/exp.png"; anchors.verticalCenter: parent.verticalCenter }
-                    Napis { text: root.minuty + " / 1440"; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter } }
+                    Napis { text: root.gb(ramU) + " / " + root.gb(ramT) + " GiB"; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter } }
             }
         }
     }
