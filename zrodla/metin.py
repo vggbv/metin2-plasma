@@ -125,6 +125,14 @@ for d in sorted((R / "plasmoid").glob("org.smoczastal.*")):
         for n in set(re.findall(r'\{ i: "([^"]+)", n:', q)):
             e = next((R / "wiki").glob(n + ".*")); Image.open(e).convert("RGBA").save(ui / f"m2/skille/{n}.png")
 print("lalka", l_.size, "sloty", [(cx-ox, cy-oy) for cx, ys in CX.items() for cy in ys])
+# ---- minimapa: ramka z przyciskami ze zrzutu klienta, w srodku mapa Yongan (M1)
+mk = op("SzeptwGrze.jpg").crop((885, 22, 1027, 184)); ma = Image.new("L", (142*4, 162*4)); md = ImageDraw.Draw(ma); kolo = lambda x, y_, r, f_: md.ellipse([(x-r)*4, (y_-r)*4, (x+r)*4, (y_+r)*4], fill=f_)
+kolo(73.5, 69.5, 64.5, 255); kolo(73.5, 69.5, 56.5, 0); [kolo(x, y_, r, 255) for x, y_, r in ((25.7, 21.7, 12), (126.5, 17.7, 14), (128.7, 112.3, 11.5), (114.3, 126, 11.5))]
+mk.putalpha(ma.resize((142, 162), Image.LANCZOS)); MMD = R / "plasmoid/org.smoczastal.minimapa/contents/ui/m2"; mk.save(MMD / "mm-ramka.png")
+yo = op("Yongan-mapa.png").convert("RGB"); b_ = min(yo.size) * 0.46; cx_, cy_ = yo.width * 0.62, yo.height * 0.45; yo = ImageEnhance.Brightness(yo.crop((round(cx_-b_/2), round(cy_-b_/2), round(cx_+b_/2), round(cy_+b_/2))).resize((236, 236), Image.LANCZOS)).enhance(1.15).convert("RGBA")
+mo_ = Image.new("L", (944, 944)); ImageDraw.Draw(mo_).ellipse([4, 4, 940, 940], fill=255); yo.putalpha(mo_.resize((236, 236), Image.LANCZOS)); yo.save(MMD / "mm-mapa.png")
+sz_ = Image.new("RGBA", (13, 14)); sd_ = op("SzeptwGrze.jpg").crop((885 + 67, 22 + 63, 885 + 80, 22 + 77)); [sz_.putpixel((x, y_), sd_.getpixel((x, y_))[:3] + (255,)) for x in range(13) for y_ in range(14) if sum(sd_.getpixel((x, y_))[:3]) > 470]
+sz_.save(MMD / "mm-strzalka.png")
 # ---- ekwipunek: ktory program jest jakim sprzetem (surowe, wysokie grafiki z gry)
 import json
 PJ = json.load(open(R / "przedmioty.json")); TYP = {"bron": "Miecz|Ostrze", "zbroja": "Zbroja", "helm": "Hełm", "tarcza": "Tarcza", "bransoleta": "Bransoleta", "buty": "Buty|Kozaki", "naszyjnik": "Naszyjnik", "kolczyki": "Kolczyki", "pas": "^Pas_", "pierscien": "Pierścień"}

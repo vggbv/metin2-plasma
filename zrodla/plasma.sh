@@ -3,7 +3,7 @@
 D=${XDG_DATA_HOME:-$HOME/.local/share}; C=${XDG_CONFIG_HOME:-$HOME/.config}; M=$D/metin2-plasma; K=$M/kopia; A=$C/plasma-org.kde.plasma.desktop-appletsrc
 usun_pliki_motywu() {  # tylko wlasne katalogi motywu; :? przerywa, gdyby sciezka byla pusta
   rm -rf "${D:?}/plasma/desktoptheme/SmoczaStal" "${D:?}/plasma/look-and-feel/SmoczaStal" "${D:?}/plasma/shells/org.smoczastal.blokada" "${D:?}/aurorae/themes/SmoczaStal" "${D:?}/icons/Metin2Woj" "${D:?}/icons/Metin2WojKursor"
-  local w; for w in postac pasek zasoby misje ekwipunek czat przyciski; do rm -rf "${D:?}/plasma/plasmoids/org.smoczastal.${w:?}"; done
+  local w; for w in postac pasek zasoby misje ekwipunek czat przyciski minimapa; do rm -rf "${D:?}/plasma/plasmoids/org.smoczastal.${w:?}"; done
 }
 usun_blokade() { local u; for u in kwin_wayland plasmashell; do rm -f "${C:?}/systemd/user/plasma-${u:?}.service.d/smocza-blokada.conf"; rmdir "${C:?}/systemd/user/plasma-${u:?}.service.d" 2>/dev/null || true; done; }
 pulpit_jest() { gdbus call --session -d org.freedesktop.DBus -o /org/freedesktop/DBus -m org.freedesktop.DBus.NameHasOwner org.kde.plasmashell 2>/dev/null | grep -q true; }

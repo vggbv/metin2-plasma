@@ -33,4 +33,21 @@ PlasmoidItem {
             Image { source: "m2/log.png"; Layout.preferredWidth: 25; Layout.preferredHeight: 23; MouseArea { anchors.fill: parent; onClicked: k.wykonaj("setsid -f konsole >/dev/null 2>&1") } }
         }
     }
+
+    // cyferki skrotow Meta+1..9 na ikonach programow; gdy Plasma zmieni budowe paska, po prostu ich nie bedzie
+    property Item kontener: null
+    property Item zadania: null
+    property var miejsca: []
+    function szukajPaska() {
+        for (let p = root; p; p = p.parent) for (const c of p.children || []) { const a = c.applet; if (a && a.plasmoid && a.plasmoid.pluginName === "org.kde.plasma.icontasks") {
+            const lista = (o, d) => { if (!o || d > 8) return null; const k = o.children || []; for (const x of k) if (x.index === 0 && x.width > 20 && x.height > 20) return o; for (const x of k) { const r = lista(x, d + 1); if (r) return r } return null };
+            const l = lista(c, 0); if (l) { kontener = c; zadania = l; odswiezCyferki() } return } }
+    }
+    function odswiezCyferki() {
+        if (!zadania || !kontener) { miejsca = []; return }
+        miejsca = Array.from(zadania.children).filter(t => t.index !== undefined && t.visible && t.width > 20).sort((a, b) => a.x - b.x).slice(0, 9).map(t => { const q = t.mapToItem(kontener, 0, 0); return { x: q.x, y: q.y } })
+    }
+    Timer { interval: 1500; running: true; repeat: true; onTriggered: root.zadania ? root.odswiezCyferki() : root.szukajPaska() }
+    Connections { target: root.zadania; ignoreUnknownSignals: true; function onChildrenChanged() { Qt.callLater(root.odswiezCyferki) } function onWidthChanged() { Qt.callLater(root.odswiezCyferki) } }
+    Repeater { model: root.miejsca; Napis { required property var modelData; required property int index; parent: root.kontener; z: 50; x: modelData.x + 7; y: modelData.y + 5; text: index + 1; font { pixelSize: 11; bold: true } color: "#ffffff" } }
 }

@@ -37,7 +37,7 @@ for a in zadania: ustaw(top(panel, a) + "[Configuration][General]", "fill", "fal
 reszta = [a for a in order if a in A and a not in zadania]; pulp = [a for a in reszta if A[a] == "org.kde.plasma.showdesktop"]
 nowy = [moj(panel, "ekwipunek"), moj(panel, "pasek"), *zadania, dodaj(panel, "org.kde.plasma.panelspacer"), moj(panel, "czat"), dodaj(panel, "org.kde.plasma.panelspacer"), *[a for a in reszta if a not in pulp], moj(panel, "przyciski"), *pulp]
 ustaw(f"[Containments][{panel}][General]", "AppletOrder", ";".join(nowy))
-geo = {moj(pulpit, "postac"): "16,16,288,128,0", moj(pulpit, "zasoby"): f"{(SZER - 256) // 16 * 16},16,240,128,0", moj(pulpit, "misje"): f"{(SZER - 256) // 16 * 16},160,240,288,0"}; g = f"[Containments][{pulpit}]"; D = ap(pulpit)
+geo = {moj(pulpit, "postac"): "16,16,288,128,0", moj(pulpit, "zasoby"): f"{(SZER - 256) // 16 * 16},224,240,128,0", moj(pulpit, "misje"): f"{(SZER - 256) // 16 * 16},368,240,288,0", moj(pulpit, "minimapa"): f"{(SZER - 224) // 16 * 16},16,176,192,0"}; g = f"[Containments][{pulpit}]"; D = ap(pulpit)
 klucze = [l.split("=", 1)[0] for l in G[g] if l.startswith("ItemGeometries")] or [f"ItemGeometries-{sys.argv[3] if len(sys.argv) > 3 else '1920x1080'}", "ItemGeometriesHorizontal"]
 for k in klucze:
     st = [x for x in (val(g, k) or "").split(";") if x and x.split(":")[0].replace("Applet-", "") in D]

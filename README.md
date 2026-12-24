@@ -74,15 +74,18 @@ sudo bash ~/.local/share/metin2-plasma/zrodla/logowanie.sh --usun
 | Co | Jak |
 |---|---|
 | Ekwipunek (programy) | złota moneta albo klawisz Windows |
-| Szukanie programów, folderów i plików | otwórz ekwipunek i pisz, Enter otwiera |
+| Szukanie programów, folderów, plików i skilli | otwórz ekwipunek i pisz (np. „pobrane”, „zablokuj”), Enter otwiera |
 | Ulubione | przeciągnij ikonkę na wolny slot przy postaci |
 | Zakładki I–IV | moje programy / internet, grafika, muzyka / dokumenty i narzędzia / system |
 | Ostatnio używane | pięć slotów pod plecakiem |
 | Cztery małe przyciski przy postaci | ostatnie pliki, Pobrane, katalog domowy, kosz |
 | Terminal | kliknij czat na środku paska, Esc go zwija |
 | Misje | wpisz na dole okienka, kliknięcie odhacza |
+| Minimapa | kropki to okna, kliknięcie przenosi do okna; M przegląd okien, X pulpit, + i − głośność |
+| Cyferki na ikonach paska | klawisz Windows + cyfra uruchamia program |
 | HP / SP / ST | bateria (bez baterii: wolny RAM) / wolne miejsce na dysku / wolny procesor |
 | Kule EXP | zajęty RAM, każda kula to 25% |
+| Pasek miga na czerwono | bateria poniżej 20%, dysk poniżej 10% wolnego albo RAM powyżej 90% |
 
 ## Odinstalowanie
 

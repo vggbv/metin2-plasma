@@ -41,8 +41,10 @@ PlasmoidItem {
         const w = [];
         for (const p of programy) { let o = ocena(p.szuk, q); if (o === 9 && q.length > 2 && p.szukOpis.includes(q)) o = 5; if (o < 9) w.push({ o: o, p: p }) }
         for (const f of foldery) { let o = ocena(f.szuk, q); if (f.szukOpis) o = Math.min(o, ocena(f.szukOpis, q)); if (o < 9) w.push({ o: o + (f.glowny ? 0.1 : f.plik ? 0.7 : 0.5), p: f }) }
+        if (q.length > 2) for (const d of akcje) { const o = Math.min(ocena(d.szuk, q), ...d.szukOpis.split(" ").map(t => ocena(t, q))); if (o < 4) w.push({ o: o + 0.3, p: d }) }  // skille dopiero od 3 liter, zeby Enter nie uspil komputera przypadkiem
         return w.map((x, i) => [x, i]).sort((a, b) => a[0].o - b[0].o || a[1] - b[1]).slice(0, 60).map(x => x[0].p)
     }
+    readonly property var akcje: skille.concat(wsparcie).map(d => ({ nazwa: d.o, opis: "Skill: " + d.n, ikona: decodeURIComponent(Qt.resolvedUrl("m2/skille/" + d.i + ".png").toString().replace("file://", "")), id: "skill:" + d.i, akcja: d.c, szuk: prosto(d.o), szukOpis: prosto(d.n + " " + d.s) }))
     function folder(sciezka, nazwa, ikona, glowny) { const b = sciezka.split("/").pop(); return { nazwa: nazwa, opis: sciezka, ikona: ikona, id: "folder:" + encodeURIComponent(sciezka), folder: sciezka, glowny: glowny, szuk: prosto(nazwa), szukOpis: glowny ? prosto(b) : "" } }
     readonly property var rodzaje: ({ pdf: "application-pdf", png: "image-png", jpg: "image-jpeg", jpeg: "image-jpeg", webp: "image-webp", gif: "image-gif", svg: "image-svg+xml", txt: "text-plain", log: "text-plain", md: "text-markdown", csv: "text-csv", html: "text-html", css: "text-css", js: "application-javascript", json: "application-json", xml: "application-xml", py: "text-x-python", sh: "application-x-shellscript",
         zip: "application-zip", gz: "application-gzip", xz: "application-x-xz", rar: "application-vnd.rar", "7z": "application-x-7z-compressed", tar: "application-x-tar", deb: "application-vnd.debian.binary-package", iso: "application-x-cd-image", mp3: "audio-mpeg", flac: "audio-flac", ogg: "audio-ogg", wav: "audio-x-wav", mp4: "video-mp4", mkv: "video-x-matroska", webm: "video-webm", avi: "video-x-msvideo",
@@ -68,8 +70,8 @@ PlasmoidItem {
         zapiszUlubione(u)
     }
     function wyjmij(i) { const u = ulubione.slice(); u[i] = ""; zapiszUlubione(u) }
-    function prawy(p, nr) { if (nr >= 0) { wyjmij(nr); return } if (maNaSobie(p)) return; const i = ulubione.indexOf(""); if (i >= 0) wloz(p, -1, i) }
-    function uruchom(p) { if (!p) return; zapamietaj(p); if (p.folder) Qt.openUrlExternally("file://" + p.folder.split("/").map(encodeURIComponent).join("/")); else wszystkie.trigger(p.wiersz, "", null); expanded = false }
+    function prawy(p, nr) { if (p.akcja) return; if (nr >= 0) { wyjmij(nr); return } if (maNaSobie(p)) return; const i = ulubione.indexOf(""); if (i >= 0) wloz(p, -1, i) }
+    function uruchom(p) { if (!p) return; if (p.akcja) { akcja(p.akcja); return } zapamietaj(p); if (p.folder) Qt.openUrlExternally("file://" + p.folder.split("/").map(encodeURIComponent).join("/")); else wszystkie.trigger(p.wiersz, "", null); expanded = false }
     function akcja(c) { expanded = false; k.wykonaj(c) }
     onExpandedChanged: function (otwarte) { ciagniete = null; if (otwarte) { szukaj = ""; podpis = ""; odswiezFoldery() } }
     onSzukajChanged: zaznaczony = 0
@@ -141,14 +143,14 @@ PlasmoidItem {
     readonly property string kwinSkrot: "gdbus call --session -d org.kde.kglobalaccel -o /component/kwin -m org.kde.kglobalaccel.Component.invokeShortcut "
     readonly property string wyjscie: "gdbus call --session -d org.kde.LogoutPrompt -o /LogoutPrompt -m org.kde.LogoutPrompt."
     readonly property var skille: [
-        { i: "Trzystronne_Cięcie-P", n: "Trzystronne Cięcie", o: "Przegląd okien", c: kwinSkrot + "Overview" }, { i: "Wir_Miecza-P", n: "Wir Miecza", o: "Pokaż pulpit", c: kwinSkrot + "'Show Desktop'" },
-        { i: "Berserk-P", n: "Berserk", o: "Monitor systemu", c: "plasma-systemmonitor" }, { i: "Aura_Miecza-P", n: "Aura Miecza", o: "Nowy terminal", c: "setsid -f konsole >/dev/null 2>&1" },
-        { i: "Szarża-P", n: "Szarża", o: "Szybkie szukanie", c: "gdbus call --session -d org.kde.krunner -o /App -m org.kde.krunner.App.display" }]
+        { i: "Trzystronne_Cięcie-P", n: "Trzystronne Cięcie", o: "Przegląd okien", s: "overview okna", c: kwinSkrot + "Overview" }, { i: "Wir_Miecza-P", n: "Wir Miecza", o: "Pokaż pulpit", s: "desktop minimalizuj", c: kwinSkrot + "'Show Desktop'" },
+        { i: "Berserk-P", n: "Berserk", o: "Monitor systemu", s: "menedzer zadan procesy task manager", c: "plasma-systemmonitor" }, { i: "Aura_Miecza-P", n: "Aura Miecza", o: "Nowy terminal", s: "konsola konsole", c: "setsid -f konsole >/dev/null 2>&1" },
+        { i: "Szarża-P", n: "Szarża", o: "Szybkie szukanie", s: "krunner", c: "gdbus call --session -d org.kde.krunner -o /App -m org.kde.krunner.App.display" }]
     readonly property var wsparcie: [
-        { i: "Combo", n: "Combo", o: "Siatka pulpitów", c: kwinSkrot + "'Grid View'" },
-        { i: "Dowodzenie3", n: "Dowodzenie", o: "Ustawienia systemu", c: "systemsettings" }, { i: "Łowienie", n: "Łowienie", o: "Zablokuj ekran", c: "loginctl lock-session" },
-        { i: "Pferd", n: "Przywołaj Konia", o: "Uśpij komputer", c: "systemctl suspend" }, { i: "Koniu", n: "Jeździectwo", o: "Wyloguj", c: wyjscie + "promptLogout" },
-        { i: "Polimorfia_Umiejętność", n: "Polimorfia", o: "Uruchom ponownie", c: wyjscie + "promptReboot" }, { i: "Gorn", n: "Górnictwo", o: "Wyłącz komputer", c: wyjscie + "promptShutDown" }]
+        { i: "Combo", n: "Combo", o: "Siatka pulpitów", s: "wirtualne pulpity grid", c: kwinSkrot + "'Grid View'" },
+        { i: "Dowodzenie3", n: "Dowodzenie", o: "Ustawienia systemu", s: "settings konfiguracja", c: "systemsettings" }, { i: "Łowienie", n: "Łowienie", o: "Zablokuj ekran", s: "lock blokada", c: "loginctl lock-session" },
+        { i: "Pferd", n: "Przywołaj Konia", o: "Uśpij komputer", s: "sleep suspend uspij", c: "systemctl suspend" }, { i: "Koniu", n: "Jeździectwo", o: "Wyloguj", s: "logout zmien uzytkownika", c: wyjscie + "promptLogout" },
+        { i: "Polimorfia_Umiejętność", n: "Polimorfia", o: "Uruchom ponownie", s: "restart reboot", c: wyjscie + "promptReboot" }, { i: "Gorn", n: "Górnictwo", o: "Wyłącz komputer", s: "shutdown zamknij system off", c: wyjscie + "promptShutDown" }]
     component Skill: Rectangle {
         id: sk
         property var d
@@ -265,7 +267,7 @@ PlasmoidItem {
             Rectangle {
                 id: szuk
                 anchors { top: pasOst.bottom; topMargin: 6 } width: 240; height: 22; radius: 4; color: "#c0000000"; border { color: pole.activeFocus ? "#ffd98a" : "#d8ccbc"; width: 1 }
-                Napis { visible: !pole.text; anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter } text: "Szukaj programu, folderu, pliku…"; color: "#a89c8c" }
+                Napis { visible: !pole.text; anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter } text: "Szukaj: program, plik, skill…"; color: "#a89c8c" }
                 TextInput { id: pole; focus: true; anchors { fill: parent; leftMargin: 7; rightMargin: 6 } verticalAlignment: TextInput.AlignVCenter; color: "#fff6e6"; font.pixelSize: 12; clip: true; onTextChanged: root.szukaj = text
                     onAccepted: root.uruchom(root.szukaj.trim() ? root.wyniki[root.zaznaczony] : null); Keys.onDownPressed: root.zaznaczony = Math.min(root.wyniki.length - 1, root.zaznaczony + 1); Keys.onUpPressed: root.zaznaczony = Math.max(0, root.zaznaczony - 1); Keys.onEscapePressed: root.expanded = false }
             }
