@@ -1,3 +1,10 @@
+/*
+    SPDX-FileCopyrightText: 2014 Aleix Pol Gonzalez <aleixpol@blue-systems.com>
+    SPDX-FileCopyrightText: 2026 Smocza Stal
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+    Na podstawie LockScreen.qml i LockScreenUi.qml z KDE Plasma (GPL-2.0-or-later)
+*/
 // Ekran blokady: logika odblokowania taka sama jak w oryginalnym LockScreenUi.qml Plazmy 6.6 (authenticator)
 import QtQuick
 

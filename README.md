@@ -104,3 +104,5 @@ Sprawdzone na Ubuntu 26.04 z Plasmą 6.6. Na innych systemach jeszcze nikt tego 
 
 ---
 Fanowski motyw, niezwiązany z Gameforge ani Webzen. Grafik z gry tu nie ma: instalator pobiera je z oficjalnej wiki na Twój komputer. Nie wrzucaj ich nigdzie publicznie.
+
+Kod: licencja [GPL-3.0](LICENSE). Ekran blokady korzysta z fragmentów KDE Plasma (GPL-2.0-or-later). Licencja nie obejmuje grafik ani nazwy Metin2.
