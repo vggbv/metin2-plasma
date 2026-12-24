@@ -1,4 +1,4 @@
-**Body pluje, mental zlizuje. Shinsoo górą!**
+**Body pluje, mental zlizuje. Shinsoo górą, pzdr**
 
 # Metin2 na pulpit Linuksa
 
