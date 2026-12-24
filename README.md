@@ -1,3 +1,5 @@
+**Shinsoo górą! Body pluje, mental zlizuje.**
+
 # Metin2 na pulpit Linuksa
 
 Pulpit w stylu klasycznego Metina: pasek z HP i skillami, ekwipunek zamiast menu, terminal jak czat, misje i wybór kanału na ekranie blokady.
@@ -96,7 +98,7 @@ Potem wyloguj się i zaloguj ponownie.
 - **„Brakuje biblioteki Pillow” albo „Brakuje programu…”:** wróć do kroku 2.
 - **„Nie udalo sie pobrac”:** sprawdź internet i uruchom `bash install.sh` jeszcze raz. Pobierze tylko to, czego brakuje.
 - **Pasek nie wrócił:** naciśnij Alt+F2, wpisz `plasmashell` i naciśnij Enter.
-- **Inny problem:** wyślij autorce to, co wypisał terminal.
+- **Inny problem:** wyślij osobie, od której masz ten motyw, to, co wypisał terminal.
 
 Sprawdzone na Ubuntu 26.04 z Plasmą 6.6. Na innych systemach jeszcze nikt tego nie testował.
 
