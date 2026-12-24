@@ -53,29 +53,26 @@ Item {
         onPositionChanged: { if (ruch) root.obudz(); ruch = true } onPressed: { root.obudz(); okno.fokus() } }
     Rectangle { anchors.fill: parent; opacity: root.widac ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 400 } }
         gradient: Gradient { GradientStop { position: 0; color: "#30000000" } GradientStop { position: 0.45; color: "#30000000" } GradientStop { position: 1; color: "#d0000000" } } }
-    Zegar { anchors { top: parent.top; topMargin: 44; horizontalCenter: parent.horizontalCenter } }
+    Zegar { anchors { top: parent.top; topMargin: Math.round(root.height * 0.13); horizontalCenter: parent.horizontalCenter } }
+    Pas { opacity: srodek.opacity; anchors { left: parent.left; right: parent.right; top: parent.top } }
+    Pas { id: dol; dol: true; opacity: srodek.opacity; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
     FocusScope {
         id: srodek
-        focus: true; width: 440; height: kol.height; opacity: root.widac ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 400 } }
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(root.height * 0.09) }
-        Column {
-            id: kol
-            spacing: 8
-            WyborSerwera {
-                konta: sesje.item && sesje.item.canSwitchUser ? [{ nazwa: root.uzytkownik, stan: "W GRZE" }, { nazwa: "Inne konto...", stan: "" }] : [{ nazwa: root.uzytkownik, stan: "W GRZE" }]
-                kanaly: sesje.item && sesje.item.canSwitchUser ? [{ nazwa: "Wróć do gry", stan: "NORM" }, { nazwa: "Nowa sesja", stan: "NORM" }] : [{ nazwa: "Wróć do gry", stan: "NORM" }]
-                onWybranoKonto: i => { if (i === 1) root.przelaczKonto(); okno.fokus() }
-                onWybranoKanal: i => { if (i === 1) root.przelaczKonto(); okno.fokus() }
-            }
-            OknoLogowania {
-                id: okno
-                nazwa: root.uzytkownik; przycisk: bezHasla ? "Wejdź do gry" : "Odblokuj"; drugi: root.suspendToRamSupported ? "Uśpij" : ""
-                obraz: kscreenlocker_userImage !== "" ? "file://" + kscreenlocker_userImage.split("/").map(encodeURIComponent).join("/") : ""
-                onWejdz: { if (bezHasla) { Qt.quit(); return } if (!root.widac) { root.obudz(); return } authenticator.respond(haslo) }
-                onDrugiKlik: root.suspendToRam()
-                onHasloChanged: { if (PasswordSync.password !== haslo) PasswordSync.password = haslo; if (haslo !== "") root.obudz() }
-                Connections { target: PasswordSync; function onPasswordChanged() { if (okno.haslo !== PasswordSync.password) okno.haslo = PasswordSync.password } }
-            }
+        focus: true; width: okno.width; height: okno.height; opacity: root.widac ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 400 } }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: dol.top; bottomMargin: Math.round(root.height * 0.045) }
+        OknoSerwera {
+            id: okno
+            readonly property bool wiele: !!sesje.item && sesje.item.canSwitchUser
+            konta: wiele ? [{ nazwa: root.uzytkownik, stan: "W GRZE" }, { nazwa: "Inne konto...", stan: "" }] : [{ nazwa: root.uzytkownik, stan: "W GRZE" }]
+            kanaly: wiele ? [{ nazwa: "Wróć do gry", stan: "" }, { nazwa: "Nowa sesja", stan: "" }] : [{ nazwa: "Wróć do gry", stan: "" }]
+            onWybranoKonto: i => { if (i === 1) root.przelaczKonto(); fokus() }
+            onWybranoKanal: i => { if (i === 1) root.przelaczKonto(); fokus() }
+            nazwa: root.uzytkownik; przycisk: bezHasla ? "Wejdź do gry" : "OK"; drugi: root.suspendToRamSupported ? "Uśpij" : ""
+            obraz: kscreenlocker_userImage !== "" ? "file://" + kscreenlocker_userImage.split("/").map(encodeURIComponent).join("/") : ""
+            onWejdz: { if (bezHasla) { Qt.quit(); return } if (!root.widac) { root.obudz(); return } authenticator.respond(haslo) }
+            onDrugiKlik: root.suspendToRam()
+            onHasloChanged: { if (PasswordSync.password !== haslo) PasswordSync.password = haslo; if (haslo !== "") root.obudz() }
+            Connections { target: PasswordSync; function onPasswordChanged() { if (okno.haslo !== PasswordSync.password) okno.haslo = PasswordSync.password } }
         }
         Napis { visible: !!caps.item && caps.item.wlaczony; anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 10 } text: "Caps Lock jest włączony"; color: "#ffb84a"; font.pixelSize: 14 }
     }

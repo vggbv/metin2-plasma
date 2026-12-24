@@ -19,12 +19,12 @@ Rectangle {
         for (let i = 0; i < lu.count; i++) { const u = lu.objectAt(i); if (!u) continue; if (u.name === userModel.lastUser) w = k.length; k.push({ nazwa: u.name, stan: "NORM" }) }
         k.push({ nazwa: "Inne konto...", stan: "" })
         for (let i = 0; i < ls.count; i++) { const c = ls.objectAt(i); if (c) s.push({ nazwa: c.name.replace(" (Wayland)", ""), stan: "NORM" }) }
-        konta = k; kanaly = s; konto = w; wybor.kanal = Math.max(0, Math.min(s.length - 1, sessionModel.lastIndex)); if (primary) okno.fokus()
+        konta = k; kanaly = s; konto = w; okno.kanal = Math.max(0, Math.min(s.length - 1, sessionModel.lastIndex)); if (primary) okno.fokus()
     }
     function wejdz() {
         if (okno.zajete || !login) return
         okno.zajete = true; okno.kolor = "#ffd98a"; okno.komunikat = "Łączenie z serwerem..."
-        sddm.login(login, okno.haslo, wybor.kanal)
+        sddm.login(login, okno.haslo, okno.kanal)
     }
     Connections {
         target: sddm
@@ -32,31 +32,29 @@ Rectangle {
         function onLoginSucceeded() { okno.komunikat = "Wczytywanie postaci..."; fade.start() }
     }
     Image { anchors.fill: parent; source: config.background || "background.png"; fillMode: Image.PreserveAspectCrop; sourceSize.height: root.height; asynchronous: true }
-    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: parent.height * 0.6; gradient: Gradient { GradientStop { position: 0; color: "#00000000" } GradientStop { position: 1; color: "#d0000000" } } }
-    Zegar { visible: root.primary; anchors { top: parent.top; topMargin: 44; horizontalCenter: parent.horizontalCenter } }
-    Column {
-        visible: root.primary; spacing: 8
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(root.height * 0.09) }
-        WyborSerwera { id: wybor; konta: root.konta; kanaly: root.kanaly; konto: root.konto
-            onWybranoKonto: i => { root.konto = i; okno.haslo = ""; okno.komunikat = ""; okno.fokus() }
-            onWybranoKanal: i => { kanal = i; okno.fokus() } }
-        OknoLogowania {
-            id: okno
-            nazwa: root.login; wpiszNazwe: root.inne && root.konta.length > 0
-            obraz: root.inne || !root.konta.length ? "file:///usr/share/sddm/faces/.face.icon" : "file:///var/lib/AccountsService/icons/" + encodeURIComponent(root.login)
-            onWejdz: root.wejdz()
-            onKanalObok: o => { if (root.kanaly.length) wybor.kanal = (wybor.kanal + o + root.kanaly.length) % root.kanaly.length }
-        }
+    Pas { anchors { left: parent.left; right: parent.right; top: parent.top } }
+    Pas { id: dol; dol: true; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
+    Zegar { visible: root.primary; anchors { top: parent.top; topMargin: Math.round(root.height * 0.13); horizontalCenter: parent.horizontalCenter } }
+    OknoSerwera {
+        id: okno
+        visible: root.primary; anchors { horizontalCenter: parent.horizontalCenter; bottom: dol.top; bottomMargin: Math.round(root.height * 0.045) }
+        konta: root.konta; kanaly: root.kanaly; konto: root.konto
+        onWybranoKonto: i => { root.konto = i; haslo = ""; komunikat = ""; fokus() }
+        onWybranoKanal: i => { kanal = i; fokus() }
+        nazwa: root.login; wpiszNazwe: root.inne && root.konta.length > 0
+        obraz: root.inne || !root.konta.length ? "file:///usr/share/sddm/faces/.face.icon" : "file:///var/lib/AccountsService/icons/" + encodeURIComponent(root.login)
+        onWejdz: root.wejdz()
+        drugi: sddm.canPowerOff ? "Wyłącz" : ""; onDrugiKlik: sddm.powerOff()
+        onKanalObok: o => { if (root.kanaly.length) kanal = (kanal + o + root.kanaly.length) % root.kanaly.length }
     }
-    Napis { visible: root.primary && keyboard.capsLock; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 40 } text: "Caps Lock jest włączony"; color: "#ffb84a"; font.pixelSize: 14 }
+    Napis { visible: root.primary && keyboard.capsLock; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 } text: "Caps Lock jest włączony"; color: "#ffb84a"; font.pixelSize: 14 }
     Row {
-        visible: root.primary; spacing: 8; anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
+        visible: root.primary; spacing: 8; anchors { right: parent.right; bottom: parent.bottom; rightMargin: 24; bottomMargin: 13 }
         Guzik { text: "Uśpij"; visible: sddm.canSuspend; onClicked: sddm.suspend() }
         Guzik { text: "Uruchom ponownie"; visible: sddm.canReboot; onClicked: sddm.reboot() }
-        Guzik { text: "Wyłącz"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
     }
     Guzik {
-        visible: root.primary && keyboard.layouts.length > 0; anchors { left: parent.left; bottom: parent.bottom; margins: 24 }
+        visible: root.primary && keyboard.layouts.length > 0; anchors { left: parent.left; bottom: parent.bottom; leftMargin: 24; bottomMargin: 13 }
         text: keyboard.layouts.length > 0 ? "Klawiatura: " + keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase() : ""
         onClicked: { keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length; okno.fokus() }
     }

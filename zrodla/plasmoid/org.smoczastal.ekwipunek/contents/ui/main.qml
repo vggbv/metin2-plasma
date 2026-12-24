@@ -18,7 +18,16 @@ PlasmoidItem {
     property var wszystkie: null
     property string szukaj: ""
     property int strona: 0
-    readonly property int naStronie: 35
+    readonly property var zakladki: ["Moje programy", "Internet, grafika i muzyka", "Dokumenty i narzędzia", "System"]
+    readonly property var naZakladce: widoczne.filter(p => (typeof p.ikona === "string" && Typy.kategoria[p.ikona] || 0) === strona)
+    property string podpis: ""  // nazwa rzeczy pod kursorem, od razu, bez czekania na dymek
+    // ostatnio uzywane: najpierw z calego systemu (historia Plasmy), potem uruchamiane stad
+    readonly property var ostatnie: { const o = [], b = {}; const dodaj = id => { const k = klucz(id || ""); if (!k || b[k] || o.length > 4) return; const p = k.startsWith("folder:") || k.startsWith("plik:") ? zId(k) : programy.find(q => klucz(q.id) === k); if (p) { b[k] = 1; o.push(p) } };
+        for (let i = 0; i < Math.min(8, hist.count); i++) { const e = hist.objectAt(i); if (e) dodaj(e.model.favoriteId) } for (const id of Plasmoid.configuration.ostatnie.split(",")) dodaj(id); return o }
+    Kicker.RecentUsageModel { id: uzycie; shownItems: Kicker.RecentUsageModel.OnlyApps; ordering: 0 }
+    Instantiator { id: hist; model: uzycie; delegate: QtObject { required property var model } }
+    function zId(k) { if (k.startsWith("plik:")) return plik(decodeURIComponent(k.slice(5))); const c = decodeURIComponent(k.slice(7)); return foldery.find(f => f.folder === c) || folder(c, c.split("/").pop(), "folder", false) }
+    function zapamietaj(p) { const k = klucz(p.id); Plasmoid.configuration.ostatnie = [k].concat(Plasmoid.configuration.ostatnie.split(",").filter(x => x && x !== k)).slice(0, 8).join(",") }
     readonly property var zalozone: Plasmoid.configuration.zalozone.split(",").filter(x => x)
     readonly property var widoczne: programy.filter(p => !maNaSobie(p))
     // wyszukiwarka: programy i foldery razem, najtrafniejsze na gorze; bez rozrozniania ogonkow
@@ -44,7 +53,6 @@ PlasmoidItem {
         if (o.length) { root.foldery = o; root.kiedy = Date.now() } } }
     function odswiezFoldery() { if (Date.now() - kiedy > 30000) spis.wykonaj("bash '" + decodeURIComponent(Qt.resolvedUrl("../foldery.sh").toString().replace("file://", "")) + "' # " + Date.now()) }
     Component.onCompleted: odswiezFoldery()
-    readonly property int stron: Math.max(4, Math.ceil(widoczne.length / naStronie))
     function klucz(id) { return id.replace(/^applications:/, "").replace(/\.desktop$/, "") }
     // ulubione: 7 dodatkowych slotow przy postaci; set (zalozone) stoi na stale
     readonly property int ileUlubionych: 7
@@ -61,10 +69,10 @@ PlasmoidItem {
     }
     function wyjmij(i) { const u = ulubione.slice(); u[i] = ""; zapiszUlubione(u) }
     function prawy(p, nr) { if (nr >= 0) { wyjmij(nr); return } if (maNaSobie(p)) return; const i = ulubione.indexOf(""); if (i >= 0) wloz(p, -1, i) }
-    function uruchom(p) { if (!p) return; if (p.folder) Qt.openUrlExternally("file://" + p.folder.split("/").map(encodeURIComponent).join("/")); else wszystkie.trigger(p.wiersz, "", null); expanded = false }
+    function uruchom(p) { if (!p) return; zapamietaj(p); if (p.folder) Qt.openUrlExternally("file://" + p.folder.split("/").map(encodeURIComponent).join("/")); else wszystkie.trigger(p.wiersz, "", null); expanded = false }
     function akcja(c) { expanded = false; k.wykonaj(c) }
-    onExpandedChanged: function (otwarte) { ciagniete = null; if (otwarte) { szukaj = ""; strona = 0; odswiezFoldery() } }
-    onSzukajChanged: { strona = 0; zaznaczony = 0 }
+    onExpandedChanged: function (otwarte) { ciagniete = null; if (otwarte) { szukaj = ""; podpis = ""; odswiezFoldery() } }
+    onSzukajChanged: zaznaczony = 0
     Komenda { id: k }
     Sensors.Sensor { id: wolne; sensorId: "disk/all/free"; updateRateLimit: 10000 }
 
@@ -102,8 +110,9 @@ PlasmoidItem {
         property int nr: -1  // numer slotu ulubionych
         readonly property bool cel: nr >= 0 && !!root.ciagniete
         readonly property bool sprzet: miejsce !== "" && nr < 0 && !!p && typeof p.ikona === "string" && !!Typy.typy[p.ikona]
+        onPChanged: if (sm.containsMouse) root.podpis = p ? p.nazwa : ""
         width: 48; height: 48; opacity: root.ciagniete && p && root.ciagniete.p === p ? 0.35 : 1; active: !root.ciagniete && !!p || !root.ciagniete && miejsce !== ""; mainText: p ? p.nazwa : miejsce
-        subText: !p ? (nr >= 0 ? "Przeciągnij tu program z plecaka" : "Puste miejsce") : p.opis + (nr >= 0 ? "\nPrzeciągnij, żeby przełożyć. Prawy przycisk: wyjmij" : root.maNaSobie(p) ? "" : "\nPrzeciągnij na wolny slot albo kliknij prawym: ulubione")
+        subText: !p ? (nr >= 0 ? "Przeciągnij tu program z plecaka" : "Puste miejsce") : p.opis + (nr >= 0 ? "\nPrzeciągnij, żeby przełożyć. Prawy przycisk: wyjmij" : "")
         Image { visible: s.tlo; anchors.fill: parent; source: sm.containsMouse && s.p ? "m2/slot-jasny.png" : "m2/slot.png" }
         Rectangle { visible: s.cel; anchors { fill: parent; margins: 2 } color: "#24ffd98a"; border { color: "#c9a06a"; width: 1 } radius: 8 }
         Rectangle { visible: !s.tlo && sm.containsMouse && !!s.p; anchors { fill: parent; margins: 2 } color: "#30ffd98a"; border { color: "#ffd98a"; width: 1 } radius: 8 }
@@ -115,6 +124,7 @@ PlasmoidItem {
             property bool wleczone: false
             anchors.fill: parent; hoverEnabled: true; preventStealing: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: root.ciagniete ? Qt.ClosedHandCursor : Qt.ArrowCursor
+            onContainsMouseChanged: if (containsMouse && s.p) root.podpis = s.p.nazwa; else if (root.podpis === (s.p ? s.p.nazwa : "")) root.podpis = ""
             onPressed: e => { start = Qt.point(e.x, e.y); wleczone = false }
             onPositionChanged: e => {
                 if (!(pressedButtons & Qt.LeftButton) || !s.p) return
@@ -133,11 +143,12 @@ PlasmoidItem {
     readonly property var skille: [
         { i: "Trzystronne_Cięcie-P", n: "Trzystronne Cięcie", o: "Przegląd okien", c: kwinSkrot + "Overview" }, { i: "Wir_Miecza-P", n: "Wir Miecza", o: "Pokaż pulpit", c: kwinSkrot + "'Show Desktop'" },
         { i: "Berserk-P", n: "Berserk", o: "Monitor systemu", c: "plasma-systemmonitor" }, { i: "Aura_Miecza-P", n: "Aura Miecza", o: "Nowy terminal", c: "setsid -f konsole >/dev/null 2>&1" },
-        { i: "Szarża-P", n: "Szarża", o: "Szybkie szukanie", c: "gdbus call --session -d org.kde.krunner -o /App -m org.kde.krunner.App.display" }, { i: "Wola_Życia-P", n: "Wola Życia", o: "Siatka pulpitów", c: kwinSkrot + "'Grid View'" }]
+        { i: "Szarża-P", n: "Szarża", o: "Szybkie szukanie", c: "gdbus call --session -d org.kde.krunner -o /App -m org.kde.krunner.App.display" }]
     readonly property var wsparcie: [
-        { i: "Dowodzenie_Umiejętność", n: "Dowodzenie", o: "Ustawienia systemu", c: "systemsettings" }, { i: "Precyzja_Umiejętność", n: "Precyzja", o: "Zablokuj ekran", c: "loginctl lock-session" },
-        { i: "Przywołaj_Konia_Umiejętność", n: "Przywołaj Konia", o: "Uśpij komputer", c: "systemctl suspend" }, { i: "Jeździectwo_Umiejętność", n: "Jeździectwo", o: "Wyloguj", c: wyjscie + "promptLogout" },
-        { i: "Polimorfia_Umiejętność", n: "Polimorfia", o: "Uruchom ponownie", c: wyjscie + "promptReboot" }, { i: "Górnictwo_Umiejętność", n: "Górnictwo", o: "Wyłącz komputer", c: wyjscie + "promptShutDown" }]
+        { i: "Combo", n: "Combo", o: "Siatka pulpitów", c: kwinSkrot + "'Grid View'" },
+        { i: "Dowodzenie3", n: "Dowodzenie", o: "Ustawienia systemu", c: "systemsettings" }, { i: "Łowienie", n: "Łowienie", o: "Zablokuj ekran", c: "loginctl lock-session" },
+        { i: "Pferd", n: "Przywołaj Konia", o: "Uśpij komputer", c: "systemctl suspend" }, { i: "Koniu", n: "Jeździectwo", o: "Wyloguj", c: wyjscie + "promptLogout" },
+        { i: "Polimorfia_Umiejętność", n: "Polimorfia", o: "Uruchom ponownie", c: wyjscie + "promptReboot" }, { i: "Gorn", n: "Górnictwo", o: "Wyłącz komputer", c: wyjscie + "promptShutDown" }]
     component Skill: Rectangle {
         id: sk
         property var d
@@ -151,12 +162,12 @@ PlasmoidItem {
     }
     fullRepresentation: Item {
         id: pelne
-        readonly property real sk: Math.min(1, (Screen.height - 90) / 770)  // male ekrany laptopow: calosc proporcjonalnie mniejsza
+        readonly property real sk: Math.min(1, (Screen.height - 90) / 787)  // male ekrany laptopow: calosc proporcjonalnie mniejsza
         Layout.minimumWidth: 528 * sk; Layout.preferredWidth: 528 * sk; Layout.maximumWidth: 528 * sk
-        Layout.minimumHeight: 754 * sk; Layout.preferredHeight: 754 * sk; Layout.maximumHeight: 754 * sk
+        Layout.minimumHeight: 771 * sk; Layout.preferredHeight: 771 * sk; Layout.maximumHeight: 771 * sk
         Item {
         id: full
-        width: 528; height: 754; scale: pelne.sk; transformOrigin: Item.TopLeft
+        width: 528; height: 771; scale: pelne.sk; transformOrigin: Item.TopLeft
         Connections { target: root; function onExpandedChanged() { if (root.expanded) { pole.text = ""; pole.forceActiveFocus() } } }
         Component.onCompleted: pole.forceActiveFocus()
         Okno {
@@ -179,7 +190,7 @@ PlasmoidItem {
                 readonly property var pola: [{ t: "bron", x: 21, y: 52, h: 3, n: "Broń" }, { t: "helm", x: 57, y: 20, h: 1, n: "Hełm" }, { t: "zbroja", x: 57, y: 67.5, h: 2, n: "Zbroja" }, { t: "tarcza", x: 93, y: 52, h: 1, n: "Tarcza" }, { t: "bransoleta", x: 93, y: 83, h: 1, n: "Bransoleta" },
                     { t: "kolczyki", x: 133, y: 52, h: 1, n: "Kolczyki" }, { t: "naszyjnik", x: 133, y: 83, h: 1, n: "Naszyjnik" }, { t: "buty", x: 57, y: 162, h: 1, n: "Buty" }]
                 readonly property var wolne: [[93, 20], [133, 20], [21, 124], [57, 124], [93, 124], [21, 162], [93, 162]]
-                function program(id) { if (id && id.startsWith("folder:")) { const c = decodeURIComponent(id.slice(7)), g = root.foldery.find(f => f.folder === c); return g || root.folder(c, c.split("/").pop(), "folder", false) } if (id && id.startsWith("plik:")) return root.plik(decodeURIComponent(id.slice(5))); return id ? root.programy.find(q => root.klucz(q.id) === id) || null : null }
+                function program(id) { if (!id) return null; if (id.startsWith("folder:") || id.startsWith("plik:")) return root.zId(id); return root.programy.find(q => root.klucz(q.id) === id) || null }
                 readonly property var ulozone: { const o = pola.map(() => null);
                     for (const id of root.zalozone) { const p = program(id); if (!p) continue; const i = pola.findIndex((f, j) => f.t === Typy.typy[p.ikona] && !o[j]); if (i >= 0) o[i] = p }
                     return o }
@@ -198,22 +209,41 @@ PlasmoidItem {
                         tlo: false; nr: index; miejsce: "Ulubione"; x: lalka.wolne[index][0] * 1.5 - 24; y: lalka.wolne[index][1] * 1.5 - 24; p: lalka.program(root.ulubione[index])
                         onPrzesun: g => duch.przesun(g); onPusc: g => lalka.pusc(g) } }
             }
+            // cztery male przyciski z rogu oryginalnego okna
+            Repeater { model: [{ x: 116, y: 148, n: "Ostatnie pliki", u: "recentlyused:/files" }, { x: 131, y: 148, n: "Pobrane", k: "folder-download" }, { x: 116, y: 163, n: "Katalog domowy", k: "user-home" }, { x: 131, y: 163, n: "Kosz", u: "trash:/" }]
+                PlasmaCore.ToolTipArea {
+                    id: mb
+                    required property var modelData
+                    x: 4 + modelData.x * 1.5; y: modelData.y * 1.5; width: 23; height: 23; mainText: modelData.n
+                    Kirigami.Icon { visible: mb.modelData.u === "trash:/"; anchors { fill: parent; margins: 3 } source: "user-trash" }
+                    Rectangle { anchors.fill: parent; color: "#ffd98a"; opacity: mm.pressed ? 0.45 : mm.containsMouse ? 0.25 : 0 }
+                    MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; onContainsMouseChanged: root.podpis = containsMouse ? mb.modelData.n : ""
+                        onClicked: { const f = mb.modelData.k && root.foldery.find(f => f.ikona === mb.modelData.k); root.expanded = false; if (f) root.uruchom(f); else if (mb.modelData.u) Qt.openUrlExternally(mb.modelData.u) } }
+                } }
             Row {
                 id: karty
                 visible: !root.szukaj.trim()
                 anchors { top: lalka.bottom; topMargin: 6 } spacing: 2
-                Repeater { model: root.stron
-                    BorderImage { id: kt; required property int index; width: (240 - 2 * (root.stron - 1)) / root.stron; height: 22; source: index === root.strona ? "m2/przycisk-jasny.png" : "m2/przycisk.png"; border { left: 4; right: 4; top: 4; bottom: 4 }
-                        Napis { anchors.centerIn: parent; text: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][kt.index] || kt.index + 1 }
-                        MouseArea { anchors.fill: parent; onClicked: root.strona = kt.index } } }
+                Repeater { model: 4
+                    PlasmaCore.ToolTipArea { id: kt; required property int index; width: 58.5; height: 22; mainText: root.zakladki[index]
+                        BorderImage { anchors.fill: parent; source: kt.index === root.strona ? "m2/przycisk-jasny.png" : "m2/przycisk.png"; border { left: 4; right: 4; top: 4; bottom: 4 } }
+                        Napis { anchors.centerIn: parent; text: ["I", "II", "III", "IV"][kt.index] }
+                        MouseArea { anchors.fill: parent; hoverEnabled: true; onContainsMouseChanged: root.podpis = containsMouse ? root.zakladki[kt.index] : ""; onClicked: { root.strona = kt.index; siatka.contentY = 0 } } } }
             }
-            Grid {
+            GridView {
                 id: siatka
-                visible: karty.visible
-                anchors { top: karty.bottom; topMargin: 4 } columns: 5
-                Repeater { model: root.naStronie; Slot { required property int index; width: 48; height: 48; p: root.widoczne[root.strona * root.naStronie + index] || null; onPrzesun: g => duch.przesun(g); onPusc: g => lalka.pusc(g) } }
-                WheelHandler { onWheel: e => root.strona = Math.max(0, Math.min(root.stron - 1, root.strona + (e.angleDelta.y < 0 ? 1 : -1))) }
+                visible: karty.visible; clip: true; interactive: false; cellWidth: 48; cellHeight: 48; width: 240; height: 288
+                anchors { top: karty.bottom; topMargin: 4 }
+                readonly property real koniec: Math.max(0, contentHeight - height)
+                model: Math.max(30, Math.ceil(root.naZakladce.length / 5) * 5)
+                delegate: Slot { required property int index; p: root.naZakladce[index] || null; onPrzesun: g => duch.przesun(g); onPusc: g => lalka.pusc(g) }
+                Behavior on contentY { NumberAnimation { duration: 120 } }
+                WheelHandler { onWheel: e => siatka.contentY = Math.max(0, Math.min(siatka.koniec, Math.round(siatka.contentY / 48) * 48 + (e.angleDelta.y < 0 ? 48 : -48))) }
             }
+            Rectangle { visible: karty.visible && siatka.koniec > 0; x: siatka.x + 238; width: 3; radius: 1; color: "#b8a080"; height: siatka.height * siatka.height / Math.max(1, siatka.contentHeight); y: siatka.y + siatka.contentY / Math.max(1, siatka.koniec) * (siatka.height - height) }
+            Napis { id: tytulik; anchors { top: siatka.bottom; topMargin: 3 } width: 240; height: 17; horizontalAlignment: Text.AlignHCenter; text: root.podpis || "Ostatnio używane"; color: root.podpis ? "#ffd98a" : "#a89c8c"; font.pixelSize: 12 }
+            Row { id: pasOst; anchors { top: tytulik.bottom }
+                Repeater { model: 5; Slot { required property int index; p: root.ostatnie[index] || null; onPrzesun: g => duch.przesun(g); onPusc: g => lalka.pusc(g) } } }
             ListView {
                 id: wykaz
                 visible: !karty.visible; clip: true; spacing: 2; boundsBehavior: Flickable.StopAtBounds; model: root.wyniki; currentIndex: root.zaznaczony; highlightMoveDuration: 0
@@ -234,7 +264,7 @@ PlasmoidItem {
             }
             Rectangle {
                 id: szuk
-                anchors { top: siatka.bottom; topMargin: 6 } width: 240; height: 22; radius: 4; color: "#c0000000"; border { color: pole.activeFocus ? "#ffd98a" : "#d8ccbc"; width: 1 }
+                anchors { top: pasOst.bottom; topMargin: 6 } width: 240; height: 22; radius: 4; color: "#c0000000"; border { color: pole.activeFocus ? "#ffd98a" : "#d8ccbc"; width: 1 }
                 Napis { visible: !pole.text; anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter } text: "Szukaj programu, folderu, pliku…"; color: "#a89c8c" }
                 TextInput { id: pole; focus: true; anchors { fill: parent; leftMargin: 7; rightMargin: 6 } verticalAlignment: TextInput.AlignVCenter; color: "#fff6e6"; font.pixelSize: 12; clip: true; onTextChanged: root.szukaj = text
                     onAccepted: root.uruchom(root.szukaj.trim() ? root.wyniki[root.zaznaczony] : null); Keys.onDownPressed: root.zaznaczony = Math.min(root.wyniki.length - 1, root.zaznaczony + 1); Keys.onUpPressed: root.zaznaczony = Math.max(0, root.zaznaczony - 1); Keys.onEscapePressed: root.expanded = false }

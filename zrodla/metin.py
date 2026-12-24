@@ -104,6 +104,13 @@ for x in range(1, 154):
 CX = {29: (50, 82, 113, 154, 192), 65: (50, 82, 113, 154, 192), 101: (50, 82, 113, 154, 192), 141: (50, 82, 113)}
 for cx, ys in CX.items():
     for cy in ys: l_.alpha_composite(SLOT, (cx-16-ox, cy-16-oy))
+# czysta sylwetka i cienie sprzetu ze zrzutu klienta (en-wiki: User_Interface.png), uklad 5 rzedow jak w klasycznym oknie
+ui = op("User_Interface.png"); nw = ui.crop((1518, 406, 1671, 541)); w0 = nw.copy()
+for y_ in range(46, 66): nw.paste(w0.crop((4, 40 + (y_ - 46) % 5, 36, 41 + (y_ - 46) % 5)), (4, y_))  # numerek opisu na mieczu
+kom = lambda src, x, y_: src.crop((x - 16, y_ - 16, x + 16, y_ + 16))
+l_.paste(nw.crop((2, 2, 151, 100)), (3, 3)); l_.paste(kom(nw, 57, 116), (57 - 16, 124 - 16)); l_.paste(kom(nw, 20, 116), (57 - 16, 162 - 16)); l_.paste(kom(nw, 93, 116), (93 - 16, 124 - 16))
+for x in (21, 93): l_.paste(ui.crop((1522, 551, 1554, 583)), (x - 16, 162 - 16))
+l_.paste(EG.crop((124, 178, 156, 209)), (124 - ox, 178 - oy))
 D["lalka"] = l_
 for k in ("hp", "sp", "st"):  # pusty pasek: te same koncowki, ciemny srodek
     im = D[k].copy(); w, h = im.size; mid = im.crop((5, 2, w-5, h-2)); mid = ImageEnhance.Brightness(ImageEnhance.Color(mid).enhance(.5)).enhance(.22); mid.putalpha(255); im.paste(mid, (5, 2)); D[k + "0"] = im
@@ -115,7 +122,7 @@ for d in sorted((R / "plasmoid").glob("org.smoczastal.*")):
     for f_ in (R / "wspolne").glob("*.qml"): shutil.copy(f_, ui)
     if "skille/" in q:
         (ui / "m2/skille").mkdir()
-        for n in set(re.findall(r'i: "([^"]+(?:-P|Umiejętność))"', q)):
+        for n in set(re.findall(r'\{ i: "([^"]+)", n:', q)):
             e = next((R / "wiki").glob(n + ".*")); Image.open(e).convert("RGBA").save(ui / f"m2/skille/{n}.png")
 print("lalka", l_.size, "sloty", [(cx-ox, cy-oy) for cx, ys in CX.items() for cy in ys])
 # ---- ekwipunek: ktory program jest jakim sprzetem (surowe, wysokie grafiki z gry)
@@ -127,9 +134,12 @@ for ik, g in PJ.items():
     if t_:
         im = Image.open(next((R / "wiki").glob(glob_esc(g) + ".*"))).convert("RGBA"); im.crop(im.getbbox()).save(eq / f"m2/eq/{ik}.png"); ty[ik] = t_
 # kolejnosc w plecaku: najpierw programy doinstalowane, potem przedmioty rodzajami
-RODZ = ["Skrzyni|Szkatu|Sakiew", "Księga|Podręcz|Pamiętnik|Dokument", "Zwój|Pergamin|List|Notatka|Mapa|Plan_|Instr|Zapiecz", "Klucz|Kilof|Młot|Kompas|Zegar|Strzał|Igła", "Kamień|Perła|Kryszta|Kula|Oko", "Mikstur|Eliksir|Barwnik|Butelka", "Miecz|Ostrze|Zbroja|Hełm|Tarcza|Bransoleta|Buty|Kozaki|Naszyjnik|Kolczyki|^Pas_|Pierścień"]
+RODZ = ["Skrzyni|Szkatu|Sakiew|Pudeł|Przesył|Tobół", "Księg|Podręcz|Pamiętnik$|Dokument|Sztuka_|Przewodnik|Doktryna|Wytwarz", "Zwój|Zwoj|Strona|Rada_|List|Notatka|Mapa|Instr", "Klucz|Kilof|Młot|Strzał|Igła|Wykrywacz|Sieć|sieć|Szkło", "Kamień|Perła|Kryszta|Kula|Oko|Klejnot|Glina|Kość|Język|Amulet_B", "[Mm]ikstur|Eliksir|farba|Butelka|Piasek|Grzyb|Dynia", "Miecz|Ostrze|Zbroja|Hełm|Tarcza|Bransoleta|Buty|Kozaki|Naszyjnik|Kolczyki|^Pas_|Pierścień|[Dd]zwon"]
 kolej = {ik: next((i + 1 for i, q in enumerate(RODZ) if re.search(q, g)), 9) for ik, g in PJ.items()}
-(eq / "Typy.js").write_text(".pragma library\nvar typy = " + json.dumps(ty) + ";\nvar kolejnosc = " + json.dumps(kolej) + ";\n")
+K1 = "org.gnome.Loupe gwenview kolourpaint kcolorchooser org.kde.kontrast kamoso kimagemapeditor kmag elisa juk kasts alligator dragonplayer org.kde.tokodon kmouth org.kde.kget krdc krfb preferences-desktop-emoticons org.kde.qrca preferences-system-bluetooth".split()
+K2 = "okular org.gnome.Papers kate kwrite org.gnome.TextEditor ark org.kde.dolphin org.gnome.Nautilus kfind accessories-calculator org.gnome.Calculator org.gnome.clocks ktimer org.gnome.Characters accessories-character-map org.gnome.font-viewer kompare lokalize umbrello okteta kapptemplate kuiviewer gvim".split()
+kat = {ik: 1 if ik in K1 else 2 if ik in K2 or ik.startswith("libreoffice") else 3 for ik in PJ}
+(eq / "Typy.js").write_text(".pragma library\nvar typy = " + json.dumps(ty) + ";\nvar kolejnosc = " + json.dumps(kolej) + ";\nvar kategoria = " + json.dumps(kat) + ";\n")
 # ---- logowanie i splash: te same nazwy ramek, tekstury z gry
 def ramka_svg(im): return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64"><image width="64" height="64" xlink:href="{uri(im)}"/></svg>'
 def plyta(fill, hi, lo, tex=None):
@@ -142,9 +152,19 @@ L_ = {"frame": ramka(64, 64), "portrait": pf, "field": plyta("#000000", "#6a625c
 for d in (R / "splash/SmoczaStal/contents/splash/img",):
     for k, im in L_.items(): (d / f"{k}.svg").write_text(ramka_svg(im))
 # ---- okno wyboru konta i kanalu: ekran logowania i blokady
-for n, f_ in (("flaga1", "Flaga_czerwona"), ("flaga2", "Flaga_żółta"), ("flaga3", "Flaga_niebieska")): D[n] = Image.open(R / f"wiki/{f_}.png").convert("RGBA")
+cz = op("Czat2.jpg").crop((0, 0, 11, 11)); q_ = cz.load()  # naroze okna klienta (okno szeptu)
+for x in range(11):
+    for y_ in range(11):
+        if x > 1 and y_ > 1 and max(q_[x, y_][:3]) < 60: q_[x, y_] = (0, 0, 0, 0)
+D["naroze"] = cz
+wz_ = R / "prywatne/wzor-logowania.webp"
+if wz_.exists():  # meander z wlasnego zrzutu klienta
+    ps = Image.open(wz_).convert("RGB").crop((0, 0, 980, 50))
+else:  # w paczce: zloty szlak z flagi Shinsoo (wiki)
+    sz = op("Empireshinsoo.png").convert("RGB").crop((0, 2, 256, 15)); ps = Image.new("RGB", (256, 50), "#0a0908"); ps.paste(ImageEnhance.Brightness(sz).enhance(.35), (0, 16)); ps.paste(sz.resize((256, 9), Image.LANCZOS), (0, 41))
+D["pas"] = ps.resize((round(ps.width*56/50), 56), Image.LANCZOS)
 for d in (R / "sddm/smocza-stal", R / "blokada/org.smoczastal.blokada/contents/lockscreen"):
     shutil.rmtree(d / "m2", ignore_errors=True); (d / "m2").mkdir(parents=True)
-    for k in "ramka tytul przycisk przycisk-jasny portret-ramka flaga1 flaga2 flaga3 lv".split(): D[k].save(d / f"m2/{k}.png")
+    for k in "naroze pas portret-ramka".split(): D[k].save(d / f"m2/{k}.png")
     for f_ in ("Okno", "Napis"): shutil.copy(R / f"wspolne/{f_}.qml", d)
     for f_ in (R / "wspolne/logowanie").glob("*.qml"): shutil.copy(f_, d)

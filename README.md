@@ -85,6 +85,9 @@ sudo bash ~/.local/share/metin2-plasma/zrodla/logowanie.sh --usun
 | Ekwipunek (programy) | złota moneta albo klawisz Windows |
 | Szukanie programów, folderów i plików | otwórz ekwipunek i pisz, Enter otwiera |
 | Ulubione | przeciągnij ikonkę na wolny slot przy postaci |
+| Zakładki I–IV | moje programy / internet, grafika, muzyka / dokumenty i narzędzia / system |
+| Ostatnio używane | pięć slotów pod plecakiem |
+| Cztery małe przyciski przy postaci | ostatnie pliki, Pobrane, katalog domowy, kosz |
 | Terminal | kliknij czat na środku paska, Esc go zwija |
 | Misje | wpisz na dole okienka, kliknięcie odhacza |
 | HP / SP / ST | bateria / wolny RAM / wolny procesor |
