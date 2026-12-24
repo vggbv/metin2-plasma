@@ -72,6 +72,9 @@ PlasmoidItem {
     function wyjmij(i) { const u = ulubione.slice(); u[i] = ""; zapiszUlubione(u) }
     function prawy(p, nr) { if (p.akcja) return; if (nr >= 0) { wyjmij(nr); return } if (maNaSobie(p)) return; const i = ulubione.indexOf(""); if (i >= 0) wloz(p, -1, i) }
     function uruchom(p) { if (!p) return; if (p.akcja) { akcja(p.akcja); return } zapamietaj(p); if (p.folder) Qt.openUrlExternally("file://" + p.folder.split("/").map(encodeURIComponent).join("/")); else wszystkie.trigger(p.wiersz, "", null); expanded = false }
+    property bool postac: Plasmoid.configuration.postac
+    function przelaczPostac() { Plasmoid.configuration.postac = !Plasmoid.configuration.postac }
+    function pokazPostac() { if (expanded && postac) { expanded = false; return } Plasmoid.configuration.postac = true; Plasmoid.configuration.zakladkaPostaci = 0; expanded = true }  // przycisk Postac na pasku
     function akcja(c) { expanded = false; k.wykonaj(c) }
     onExpandedChanged: function (otwarte) { ciagniete = null; if (otwarte) { szukaj = ""; podpis = ""; odswiezFoldery() } }
     onSzukajChanged: zaznaczony = 0
@@ -151,39 +154,32 @@ PlasmoidItem {
         { i: "Dowodzenie3", n: "Dowodzenie", o: "Ustawienia systemu", s: "settings konfiguracja", c: "systemsettings" }, { i: "Łowienie", n: "Łowienie", o: "Zablokuj ekran", s: "lock blokada", c: "loginctl lock-session" },
         { i: "Pferd", n: "Przywołaj Konia", o: "Uśpij komputer", s: "sleep suspend uspij", c: "systemctl suspend" }, { i: "Koniu", n: "Jeździectwo", o: "Wyloguj", s: "logout zmien uzytkownika", c: wyjscie + "promptLogout" },
         { i: "Polimorfia_Umiejętność", n: "Polimorfia", o: "Uruchom ponownie", s: "restart reboot", c: wyjscie + "promptReboot" }, { i: "Gorn", n: "Górnictwo", o: "Wyłącz komputer", s: "shutdown zamknij system off", c: wyjscie + "promptShutDown" }]
-    component Skill: Rectangle {
-        id: sk
-        property var d
-        width: 232; height: 48; color: km.containsMouse ? "#5a2410" : "#e6100e0c"; border { color: km.containsMouse ? "#e0b878" : "#4a423a"; width: 1 }
-        Image { id: im; x: 5; anchors.verticalCenter: parent.verticalCenter; width: 38; height: 38; source: "m2/skille/" + sk.d.i + ".png" }
-        Column { anchors { left: im.right; leftMargin: 10; right: st.left; rightMargin: 4; verticalCenter: parent.verticalCenter } spacing: 1
-            Napis { width: parent.width; text: sk.d.o; style: Text.Normal; color: "#ffffff"; font { pixelSize: 15; weight: Font.DemiBold } }
-            Napis { width: parent.width; text: sk.d.n; style: Text.Normal; color: "#e8c890"; font.pixelSize: 12 } }
-        Napis { id: st; anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } text: sk.d.i.endsWith("-P") ? "P" : "M"; style: Text.Normal; color: "#ffd98a"; font { pixelSize: 14; bold: true } }
-        MouseArea { id: km; anchors.fill: parent; hoverEnabled: true; onClicked: root.akcja(sk.d.c) }
-    }
     fullRepresentation: Item {
         id: pelne
+        readonly property int szer: root.postac ? 542 : 278
         readonly property real sk: Math.min(1, (Screen.height - 90) / 787)  // male ekrany laptopow: calosc proporcjonalnie mniejsza
-        Layout.minimumWidth: 528 * sk; Layout.preferredWidth: 528 * sk; Layout.maximumWidth: 528 * sk
+        Layout.minimumWidth: szer * sk; Layout.preferredWidth: szer * sk; Layout.maximumWidth: szer * sk
         Layout.minimumHeight: 771 * sk; Layout.preferredHeight: 771 * sk; Layout.maximumHeight: 771 * sk
         Item {
         id: full
-        width: 528; height: 771; scale: pelne.sk; transformOrigin: Item.TopLeft
+        readonly property int lewa: root.postac ? 278 : 14
+        width: pelne.szer; height: 771; scale: pelne.sk; transformOrigin: Item.TopLeft
         Connections { target: root; function onExpandedChanged() { if (root.expanded) { pole.text = ""; pole.forceActiveFocus() } } }
         Component.onCompleted: pole.forceActiveFocus()
-        Okno {
-            width: 256; height: parent.height; tytul: "Umiejętności"
-            Column { spacing: 4
-                Napis { text: "Umiejętności body"; style: Text.Normal; color: "#ffd98a"; font { pixelSize: 14; weight: Font.DemiBold } }
-                Repeater { model: root.skille; Skill { required property var modelData; d: modelData } }
-                Item { width: 1; height: 6 }
-                Napis { text: "Umiejętności wsparcia"; style: Text.Normal; color: "#ffd98a"; font { pixelSize: 14; weight: Font.DemiBold } }
-                Repeater { model: root.wsparcie; Skill { required property var modelData; d: modelData } }
-            }
+        Postac {
+            visible: root.postac; width: 256; height: parent.height; zakladka: Plasmoid.configuration.zakladkaPostaci; skille: root.skille; wsparcie: root.wsparcie
+            skrypt: decodeURIComponent(Qt.resolvedUrl("../stany.sh").toString().replace("file://", ""))
+            onWybrano: i => Plasmoid.configuration.zakladkaPostaci = i; onAkcja: c => root.akcja(c)
+        }
+        // boczny uchwyt jak w kliencie: wysuwa i chowa okno Postaci
+        PlasmaCore.ToolTipArea {
+            x: full.lewa - 14; y: 300; width: 16; height: 156; z: 3; mainText: root.postac ? "Schowaj Postać" : "Postać"; subText: "Status, umiejętności, przełączniki"
+            Image { id: uch; anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter } width: 11; height: 153; source: "m2/stat/uchwyt.png"; mirror: true; smooth: true }
+            Napis { anchors.centerIn: uch; text: root.postac ? "▸" : "◂"; font.pixelSize: 13; color: mu.containsMouse ? "#ffffff" : "#ffe9b8" }
+            MouseArea { id: mu; anchors.fill: parent; hoverEnabled: true; onClicked: root.przelaczPostac() }
         }
         Okno {
-            x: 264; width: 264; height: parent.height; tytul: "Ekwipunek"
+            x: full.lewa; width: 264; height: parent.height; tytul: "Ekwipunek"
             Item {
                 id: lalka
                 x: 4; width: 232; height: 279

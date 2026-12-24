@@ -133,6 +133,12 @@ yo = op("Yongan-mapa.png").convert("RGB"); b_ = min(yo.size) * 0.46; cx_, cy_ = 
 mo_ = Image.new("L", (944, 944)); ImageDraw.Draw(mo_).ellipse([4, 4, 940, 940], fill=255); yo.putalpha(mo_.resize((236, 236), Image.LANCZOS)); yo.save(MMD / "mm-mapa.png")
 sz_ = Image.new("RGBA", (13, 14)); sd_ = op("SzeptwGrze.jpg").crop((885 + 67, 22 + 63, 885 + 80, 22 + 77)); [sz_.putpixel((x, y_), sd_.getpixel((x, y_))[:3] + (255,)) for x in range(13) for y_ in range(14) if sum(sd_.getpixel((x, y_))[:3]) > 470]
 sz_.save(MMD / "mm-strzalka.png")
+# ---- okno Postaci: oryginalne ikonki statystyk, zakladek i uchwyt; przelaczniki to stare przedmioty
+SD = R / "plasmoid/org.smoczastal.ekwipunek/contents/ui/m2/stat"; SD.mkdir(exist_ok=True)
+for n_, (x, y_) in {"wit": (34.5, 157), "int": (34.5, 188), "sil": (34.5, 219), "zr": (34.5, 250), "pz": (132, 157), "pm": (132, 188), "atak": (132, 219), "obrona": (132, 250), "ruch": (34.5, 284), "szybkosc": (34.5, 315), "magia": (34.5, 346), "matak": (132, 284), "mobrona": (132, 315), "uniki": (132, 346)}.items(): ST_.crop((round(x-12), round(y_-12), round(x+12), round(y_+12))).save(SD / f"{n_}.png")
+for i_, x in enumerate((32, 94, 157)): ST_.crop((x-17, 371, x+17, 395)).save(SD / f"karta{i_}.png")
+ST_.crop((243, 119, 250, 221)).save(SD / "uchwyt.png")
+for n_ in ("Eliksir_Księżyca_(D)", "Opaska_Zapomnienia", "Złoty_Dzwon", "Róg_wieloryba", "Pajęcza_sieć", "Niebieska_Perła", "Kryształ_Energii"): Image.open(sorted((R / "wiki").glob(glob_esc(n_) + ".*"), key=lambda p_: p_.suffix != ".png")[0]).convert("RGBA").save(SD.parent / f"skille/{n_}.png")
 # ---- ekwipunek: ktory program jest jakim sprzetem (surowe, wysokie grafiki z gry)
 import json
 PJ = json.load(open(R / "przedmioty.json")); TYP = {"bron": "Miecz|Ostrze", "zbroja": "Zbroja", "helm": "Hełm", "tarcza": "Tarcza", "bransoleta": "Bransoleta", "buty": "Buty|Kozaki", "naszyjnik": "Naszyjnik", "kolczyki": "Kolczyki", "pas": "^Pas_", "pierscien": "Pierścień"}

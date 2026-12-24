@@ -25,7 +25,7 @@ stare = {}  # przy ponownym ulozeniu zachowaj zalozone programy i misje
 for c in (panel, pulpit):
     for a, n in ap(c).items():
         if n and n.startswith(S): stare[n] = G.get(top(c, a) + "[Configuration][General]", []); usun(c, a)
-        elif c == panel and n in ("org.kde.plasma.kickerdash", "org.kde.plasma.kickoff", "org.kde.plasma.kicker", "org.kde.plasma.systemmonitor.cpu", "org.kde.plasma.systemmonitor.memory", "org.kde.plasma.systemmonitor.net", "org.kde.plasma.panelspacer"): usun(c, a)
+        elif c == panel and n in ("org.kde.plasma.kickerdash", "org.kde.plasma.kickoff", "org.kde.plasma.kicker", "org.kde.plasma.systemmonitor.cpu", "org.kde.plasma.systemmonitor.memory", "org.kde.plasma.systemmonitor.net", "org.kde.plasma.panelspacer", "org.kde.plasma.digitalclock"): usun(c, a)
         elif c == pulpit and n in ("org.kde.plasma.systemmonitor.memory", "org.kde.plasma.systemmonitor.net"): usun(c, a)
 def moj(c, n):
     a = dodaj(c, S + n)
@@ -35,7 +35,7 @@ A = ap(panel); znajdz = lambda n: [a for a in order if A.get(a) == n]
 zadania = znajdz("org.kde.plasma.icontasks")
 for a in zadania: ustaw(top(panel, a) + "[Configuration][General]", "fill", "false"); ustaw(top(panel, a) + "[Configuration][General]", "iconSpacing", "0")
 reszta = [a for a in order if a in A and a not in zadania]; pulp = [a for a in reszta if A[a] == "org.kde.plasma.showdesktop"]
-nowy = [moj(panel, "ekwipunek"), moj(panel, "pasek"), *zadania, dodaj(panel, "org.kde.plasma.panelspacer"), moj(panel, "czat"), dodaj(panel, "org.kde.plasma.panelspacer"), *[a for a in reszta if a not in pulp], moj(panel, "przyciski"), *pulp]
+nowy = [moj(panel, "ekwipunek"), moj(panel, "pasek"), *zadania, dodaj(panel, "org.kde.plasma.panelspacer"), moj(panel, "czat"), dodaj(panel, "org.kde.plasma.panelspacer"), *[a for a in reszta if a not in pulp], moj(panel, "zegar"), moj(panel, "przyciski"), *pulp]
 ustaw(f"[Containments][{panel}][General]", "AppletOrder", ";".join(nowy))
 geo = {moj(pulpit, "postac"): "16,16,288,128,0", moj(pulpit, "zasoby"): f"{(SZER - 256) // 16 * 16},224,240,128,0", moj(pulpit, "misje"): f"{(SZER - 256) // 16 * 16},368,240,288,0", moj(pulpit, "minimapa"): f"{(SZER - 224) // 16 * 16},16,176,192,0"}; g = f"[Containments][{pulpit}]"; D = ap(pulpit)
 klucze = [l.split("=", 1)[0] for l in G[g] if l.startswith("ItemGeometries")] or [f"ItemGeometries-{sys.argv[3] if len(sys.argv) > 3 else '1920x1080'}", "ItemGeometriesHorizontal"]

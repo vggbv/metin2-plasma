@@ -18,7 +18,7 @@ echo "1/5 Kopiuje zrodla i pobieram grafiki z oficjalnej wiki..."
 mkdir -p "$Z"; cp -r "$SRC/zrodla/." "$Z/"; cd "$Z"; python3 pobierz.py
 echo "2/5 Buduje motyw..."
 BAT=$(ls /sys/class/power_supply 2>/dev/null | grep -m1 ^BAT || true); Q=plasmoid/org.smoczastal.pasek/contents/ui/main.qml
-if [ -n "$BAT" ]; then sed -i "s/battery_BAT[0-9]*/battery_$BAT/" $Q; else sed -i 's#power/battery_BAT[0-9]*/chargePercentage#memory/physical/freePercent#; s/HP: bateria/HP: wolny RAM/' $Q; fi
+if [ -n "$BAT" ]; then sed -i "s/battery_BAT[0-9]*/battery_$BAT/" $Q plasmoid/org.smoczastal.ekwipunek/contents/ui/Postac.qml; else sed -i 's#power/battery_BAT[0-9]*/chargePercentage#memory/physical/freePercent#; s/HP: bateria/HP: wolny RAM/' $Q; fi
 { python3 -W ignore metin.py; python3 -W ignore shinsoo.py; python3 -W ignore ikony.py; } > "$M/budowanie.log" 2>&1 || stop "Budowanie nie wyszlo, szczegoly: $M/budowanie.log"
 cp tapety/shinsoo-m1.png sddm/smocza-stal/background.png
 echo "3/5 Zapisuje kopie Twoich obecnych ustawien..."

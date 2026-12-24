@@ -75,6 +75,7 @@ sudo bash ~/.local/share/metin2-plasma/zrodla/logowanie.sh --usun
 |---|---|
 | Ekwipunek (programy) | złota moneta albo klawisz Windows |
 | Szukanie programów, folderów, plików i skilli | otwórz ekwipunek i pisz (np. „pobrane”, „zablokuj”), Enter otwiera |
+| Okno Postaci: status, umiejętności, przełączniki | mała strzałka z boku ekwipunku albo przycisk Postać na pasku |
 | Ulubione | przeciągnij ikonkę na wolny slot przy postaci |
 | Zakładki I–IV | moje programy / internet, grafika, muzyka / dokumenty i narzędzia / system |
 | Ostatnio używane | pięć slotów pod plecakiem |
