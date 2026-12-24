@@ -1,0 +1,35 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.ksysguard.sensors as Sensors
+
+PlasmoidItem {
+    id: root
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    preferredRepresentation: fullRepresentation
+    Sensors.Sensor { id: bat; sensorId: "power/battery_BAT1/chargePercentage"; updateRateLimit: 5000 }
+    Sensors.Sensor { id: ram; sensorId: "memory/physical/usedPercent"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: cpu; sensorId: "cpu/all/usage"; updateRateLimit: 2000 }
+    property date now: new Date()
+    Timer { interval: 60000; repeat: true; running: true; onTriggered: root.now = new Date() }
+    readonly property real dzien: (now.getHours() * 60 + now.getMinutes()) / 1440
+    function num(s) { const v = Number(s.value); return isNaN(v) ? 0 : v }
+    toolTipMainText: "HP " + Math.round(num(bat)) + "%   SP " + Math.round(100 - num(ram)) + "%   ST " + Math.round(100 - num(cpu)) + "%"
+    toolTipSubText: "HP: bateria\nSP: wolny RAM\nST: wolny procesor\nKule: ile dnia minęło (" + Math.round(dzien * 100) + "%)"
+    fullRepresentation: Item {
+        id: f
+        readonly property real k: Math.min(1.3, Math.max(0.8, (height - 2) / 37))
+        implicitWidth: 230 * k; Layout.preferredWidth: 222 * k; Layout.minimumWidth: 222 * k; Layout.maximumWidth: 222 * k
+        Item {
+            width: 218; height: 37; anchors.centerIn: parent; scale: f.k
+            Miernik { y: 0; width: 110; rodzaj: "hp"; ile: root.num(bat) / 100 }
+            Miernik { y: 14; width: 110; rodzaj: "sp"; ile: 1 - root.num(ram) / 100 }
+            Miernik { y: 29; width: 110; rodzaj: "st"; ile: 1 - root.num(cpu) / 100 }
+            Repeater { model: 4
+                Item { required property int index; readonly property real c: Math.max(0, Math.min(1, root.dzien * 4 - index)); x: 116 + index * 26; y: 6; width: 24; height: 24
+                    Image { source: "m2/kula0.png" }
+                    Item { clip: true; anchors.bottom: parent.bottom; width: 24; height: c <= 0 ? 0 : 3 + 18 * c + (c >= 1 ? 3 : 0); Image { source: "m2/kula1.png"; anchors.bottom: parent.bottom } } } }
+        }
+    }
+}
